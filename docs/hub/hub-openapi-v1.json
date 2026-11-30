@@ -1287,9 +1287,54 @@
         "title": "EndpointOut",
         "type": "object"
       },
+      "ErrorActionMessage": {
+        "description": "A way to resolve an error the user can pick: POST /integrations/{integration}/errors/{id}/actions/{action id}.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ErrorActionMessage",
+        "type": "object"
+      },
+      "ErrorActionOut": {
+        "description": "A way to resolve an error the user can pick: POST /integrations/{key}/errors/{id}/actions/{action id}.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ErrorActionOut",
+        "type": "object"
+      },
       "ErrorOut": {
         "description": "As the WebSocket tells it (`majordom_did_encounter_error`): whether the integration still runs, its status says.",
         "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1579,9 +1624,135 @@
         "title": "HubPatch",
         "type": "object"
       },
+      "ImportIn": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ImportMode"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPartModel"
+            },
+            "title": "Parts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parts",
+          "mode"
+        ],
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "ImportMode": {
+        "enum": [
+          "amend",
+          "replace"
+        ],
+        "title": "ImportMode",
+        "type": "string"
+      },
+      "ImportOfferOut": {
+        "description": "What an uploaded blob offers: POST the picked parts to /integrations/{key}/imports/{source}.",
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPartModel"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "suggested_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "size",
+          "parts"
+        ],
+        "title": "ImportOfferOut",
+        "type": "object"
+      },
+      "ImportPartModel": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ],
+        "title": "ImportPartModel",
+        "type": "object"
+      },
+      "ImportReportOut": {
+        "properties": {
+          "applied": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPartModel"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedPartOut"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "applied",
+          "skipped"
+        ],
+        "title": "ImportReportOut",
+        "type": "object"
+      },
       "IntegrationErrorMessage": {
         "description": "A user-facing integration problem. `message` is plain language for display (with any\ncall-to-action folded into the text); whether the integration still runs, its status says\n(IntegrationStatusMessage). Device-scoped problems travel on the device's `last_error` instead.\n\n`id` is stable per condition: a later message with the same `integration` and `id` replaces\nthis one, and it stays until an IntegrationErrorResolvedMessage with them.",
         "properties": {
+          "actions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ErrorActionMessage"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -2501,6 +2672,23 @@
         "title": "SettingsOut",
         "type": "object"
       },
+      "SkippedPartOut": {
+        "properties": {
+          "part": {
+            "$ref": "#/components/schemas/ImportPartModel"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "reason"
+        ],
+        "title": "SkippedPartOut",
+        "type": "object"
+      },
       "StatusKind": {
         "description": "Why a peripheral waits or failed, for its owner to act on; the status's ``detail`` says it in words.",
         "enum": [
@@ -2514,6 +2702,19 @@
         ],
         "title": "StatusKind",
         "type": "string"
+      },
+      "ThreadDatasetIn": {
+        "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset"
+        ],
+        "title": "ThreadDatasetIn",
+        "type": "object"
       },
       "TokensPair": {
         "properties": {
@@ -4427,6 +4628,186 @@
         ]
       }
     },
+    "/api/integrations/{key}/errors/{error_id}/actions/{action_id}": {
+      "post": {
+        "description": "Resolve an error the way the user picked, one of its `actions`. 404 for one it doesn't offer.",
+        "operationId": "perform_error_action_api_integrations__key__errors__error_id__actions__action_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "error_id",
+            "required": true,
+            "schema": {
+              "title": "Error Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "title": "Action Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Perform Error Action",
+        "tags": [
+          "radios"
+        ]
+      }
+    },
+    "/api/integrations/{key}/imports": {
+      "post": {
+        "description": "Upload a blob to import (a Zigbee coordinator backup from ZHA or Z2M) and see what it offers. 400 for one too big\nor an integration that imports nothing, 422 for a blob it can't read.",
+        "operationId": "inspect_import_api_integrations__key__imports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOfferOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Import",
+        "tags": [
+          "radios"
+        ]
+      }
+    },
+    "/api/integrations/{key}/imports/{source_id}": {
+      "post": {
+        "description": "Import the picked parts of a blob uploaded within the day. 404 for one no longer kept.",
+        "operationId": "apply_import_api_integrations__key__imports__source_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Import",
+        "tags": [
+          "radios"
+        ]
+      }
+    },
     "/api/integrations/{key}/restart": {
       "post": {
         "description": "Start it anew, one that failed or stopped by itself too.",
@@ -5247,6 +5628,46 @@
         ]
       }
     },
+    "/api/thread/dataset": {
+      "put": {
+        "description": "Have the Hub's border routers join the user's Thread network, imported from their phone. It stays on its channel:\nwith Zigbee devices on another one, the Zigbee integration asks which network moves.",
+        "operationId": "import_thread_network_api_thread_dataset_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadDatasetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Thread Network",
+        "tags": [
+          "radios"
+        ]
+      }
+    },
     "/ws/user": {
       "head": {
         "operationId": "websocket_endpoint_ws_user_head",
@@ -5748,6 +6169,14 @@
                 "schema": {
                   "description": "A user-facing integration problem. `message` is plain language for display (with any\ncall-to-action folded into the text); whether the integration still runs, its status says\n(IntegrationStatusMessage). Device-scoped problems travel on the device's `last_error` instead.\n\n`id` is stable per condition: a later message with the same `integration` and `id` replaces\nthis one, and it stays until an IntegrationErrorResolvedMessage with them.",
                   "properties": {
+                    "actions": {
+                      "default": [],
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorActionMessage"
+                      },
+                      "title": "Actions",
+                      "type": "array"
+                    },
                     "id": {
                       "title": "Id",
                       "type": "string"
