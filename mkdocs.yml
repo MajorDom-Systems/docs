@@ -31,7 +31,9 @@ nav:
       - Example Integration: "integrations/example-integration.md"
       - Quality Checklist: "integrations/quality.md"
   - ESPHome:
-      - Overview: "esphome/index.md"
+      - ESPHome 101: "esphome/index.md"
+      - Components: "esphome/components.md"
+      - BLE Provisioning: "esphome/ble-provisioning.md"
       - Thread Provisioning: "esphome/thread-provisioning.md"
   - Peripherals Firmware: "firmware/index.md"
   - Hub:
@@ -166,7 +168,7 @@ plugins:
         "device-integration/settings.md": "integrations/settings.md"
         "device-integration/standalone.md": "integrations/standalone.md"
         "device-integration/storing_data.md": "integrations/storing_data.md"
-        "esphome-components/index.md": "https://docs.majordom.io/esphome/"
+        "esphome-components/index.md": "https://docs.majordom.io/esphome/components/"
         "esphome-components/thread-provisioning.md": "https://docs.majordom.io/esphome/thread-provisioning/"
   - llmstxt:
       markdown_description: |
