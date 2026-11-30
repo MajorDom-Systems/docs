@@ -18,8 +18,8 @@ A factory reset (for example the [`factory_reset`](https://esphome.io/components
 
 ```yaml
 external_components:
-  - source: github://MajorDom-Systems/esphome-components@v0.1.0
-    components: [thread_provisioning]
+  - source: github://MajorDom-Systems/esphome-components@develop
+    components: [thread_provisioning, ble_link_security, setup_code]
 
 network:
   enable_ipv6: true
@@ -30,6 +30,12 @@ openthread:
 
 thread_provisioning:
   authorizer: boot_button  # optional
+  setup_code: ${setup_code}  # passed at build time: esphome -s setup_code 1234-5678 ...
+
+esp32_ble:  # the dataset is accepted only over an encrypted link
+  auth_req_mode: sc_only
+  min_key_size: 16
+  max_key_size: 16
 
 api:
   encryption: {}  # no key: the controller sets one at pairing
@@ -50,11 +56,9 @@ binary_sensor:
 - **require_encryption** (*Optional*, boolean): Accept a dataset only over an encrypted BLE link (see [Encrypted link](ble-provisioning.md#encrypted-link)). Defaults to `true`. `esp32_ble:` must then set `auth_req_mode: sc_only` (or `sc_bond`) and `min_key_size: 16`.
 - **setup_code** (*Optional*, string): An 8-digit [setup code](ble-provisioning.md#setup-code). When set, the dataset is accepted only from a client that proves it knows the code, and it travels sealed by that session.
 
-`require_encryption`, `setup_code` and the extra error codes below are on the `develop` branch, not in `v0.1.0` (see [Use](components.md#use)).
-
 The `openthread:` block must have `network_key` and no `tlv` or `force_dataset` (a `tlv` would be a real network; `force_dataset` would replace the provisioned dataset on every boot). The build fails otherwise.
 
-A complete example (Seeed XIAO ESP32-C6, also a Bluetooth proxy once on Thread) is in the repository: [`examples/xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/examples/xiao-esp32c6.yaml).
+A complete example (Seeed XIAO ESP32-C6, also a Bluetooth proxy once on Thread) is in the repository: [`examples/xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/examples/xiao-esp32c6.yaml).
 
 ## Protocol
 
@@ -88,11 +92,11 @@ A frame is `command, length, data…, checksum`, the checksum being the low byte
 
 The dataset holds the Thread network key. The node never logs it and wipes its copies once used.
 
-- With `require_encryption` (the default on `develop`), the RPC characteristic accepts a write only over an encrypted BLE link (LE Secure Connections, "Just Works"). This stops passive sniffing. It does not check who is on the other end, so anyone in range could still write a dataset of their own while the node is unprovisioned.
+- With `require_encryption` (the default), the RPC characteristic accepts a write only over an encrypted BLE link (LE Secure Connections, "Just Works"). This stops passive sniffing. It does not check who is on the other end, so anyone in range could still write a dataset of their own while the node is unprovisioned.
 - With a `setup_code`, only a client that knows the code can provision the node, and the dataset travels sealed by that session.
 - With an `authorizer`, a dataset is accepted only for a minute after a button press.
 
-Use a setup code, or an authorizer, on every product. In `v0.1.0` the service is plain BLE: provision in a trusted place.
+Use a setup code, or an authorizer, on every product.
 
 ## In MajorDom
 

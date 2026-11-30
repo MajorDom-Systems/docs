@@ -1,147 +1,129 @@
-# ESPHome 101
+# ESPHome
 
-[ESPHome](https://esphome.io) turns an ESP32 into a smart device from a short YAML file. MajorDom pairs ESPHome devices from the app and controls them like any other device. This page takes you from a blank board to a paired device.
+[ESPHome](https://esphome.io) turns an ESP32 into a smart device from a short YAML file. MajorDom pairs ESPHome devices from the app and controls them like any other device. New to ESPHome? Visit [esphome.io](https://esphome.io/guides/getting_started_command_line/) for the basics: YAML, boards, sensors. This page covers only what MajorDom adds and does differently.
 
-You need:
+## What is different in MajorDom
 
-- an ESP32 board and a USB cable
-- a MajorDom Hub on the same network (Wi-Fi or Ethernet)
-- a computer with Chrome or Edge, or Python, to flash the board
+- **No secrets in the firmware.** A device ships without a network and without an API key. The Hub gives it its Wi-Fi or Thread network over Bluetooth, and sets its API key when it pairs. There is no `secrets.yaml`.
+- **The MajorDom components are always there.** Every config adds [esphome-components](components.md): they keep the network handover encrypted and tied to the device's setup code.
+- **A setup code per device.** An 8-digit code is built into each device and printed on it. The app asks for it, and only a Hub that knows it can set the device up. The code is passed at build time, never written in the YAML.
+- **`api:` is required.** The Hub talks to the device over the ESPHome native API only. `encryption: {}` leaves the key to the Hub. A key of your own (`encryption: key:`) works too: the app then asks for it.
+- **Discovery is automatic.** The Hub finds new devices over Bluetooth, and devices already on its network over mDNS.
+- **Factory reset = unprovisioned.** A [`factory_reset`](https://esphome.io/components/button/factory_reset/) button erases the network and the key, and the device can be set up again.
 
-## 1. Write the config
+Supported entities: light, switch, sensor, binary sensor, text sensor, number, select, button, cover, fan and climate. Cameras and events are skipped.
 
-An ESPHome device is described by a YAML file. This one makes an ESP32 with one switch:
+## Choose a network
 
-```yaml
-esphome:
-  name: my-node
+| Network | Boards | Component | The Hub needs |
+|---|---|---|---|
+| Wi-Fi | any ESP32 | [`esp32_improv`](ble-provisioning.md) | a Wi-Fi network in its settings |
+| Thread | ESP32-C6, C5, H2 | [`thread_provisioning`](thread-provisioning.md) | its Thread border router |
+| Ethernet | boards with an Ethernet port | ESPHome's [`ethernet`](https://esphome.io/components/ethernet/) | the same LAN, nothing to hand over |
 
-esp32:
-  board: esp32dev
-  framework:
-    type: esp-idf
+## Hello world
 
-logger:
+The simplest way to a working device: one switch, set up over Wi-Fi. You need an ESP32 with a USB cable, and Python 3.11 or newer.
 
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+1. Install ESPHome: `pip install esphome`.
+2. Save this as `hello.yaml`. Set `board` to [yours](https://registry.platformio.org/platforms/platformio/espressif32/boards).
 
-api:
-  encryption:
-    key: !secret api_key
+    ```yaml
+    esphome:
+      name: hello-majordom
 
-switch:
-  - platform: template
-    name: "Test Switch"
-    optimistic: true
-```
+    esp32:
+      board: esp32-c3-devkitm-1
+      framework:
+        type: esp-idf
 
-- Pick the `board` that matches yours. The [ESPHome device list](https://devices.esphome.io) has most boards.
-- **`api:` is required.** MajorDom talks to the device over the ESPHome native API. A device without `api:` (a web server only, for example) cannot be paired.
-- `api: encryption:` is optional but recommended. Without it, anyone on your network can control the device, and the Hub logs a warning.
-- Make a key with `openssl rand -base64 32` and keep it in `secrets.yaml`.
+    external_components:
+      - source: github://MajorDom-Systems/esphome-components@develop
+        components: [esp32_improv, ble_link_security, setup_code]
 
-Write the file in the ESPHome dashboard (`pip install esphome`, then `esphome dashboard config/`), or by hand in any editor. The [ESPHome getting started guide](https://esphome.io/guides/getting_started_command_line/) covers both.
+    logger:
 
-## 2. Flash the board
+    wifi:  # no networks: the Hub sends its own over Bluetooth
 
-First flash is always over USB.
+    esp32_improv:
+      authorizer: none
+      setup_code: ${setup_code}  # passed at build time
 
-1. Compile the config and download the firmware. In the Device Builder, use **Install** then **Manual download**. On the command line, run `esphome compile my-node.yaml`.
-2. Open [web.esphome.io](https://web.esphome.io) in Chrome or Edge, plug in the board, and choose **Connect**.
-3. Choose **Install** and select the firmware file.
+    esp32_ble:  # an encrypted Bluetooth link for the handover
+      auth_req_mode: sc_only
+      min_key_size: 16
+      max_key_size: 16
 
-With the command line you can compile and flash in one step: `esphome run my-node.yaml`.
+    ble_link_security:
+      characteristics:
+        - service: 00467768-6228-2272-4663-277478268000  # Improv
+          characteristic: 00467768-6228-2272-4663-277478268003  # carries the Wi-Fi password
 
-Later updates go over Wi-Fi: ESPHome flashes the device over the network with the same command.
+    api:
+      encryption: {}  # no key: the Hub sets one when it pairs
 
-## 3. Add it to MajorDom
+    switch:
+      - platform: template
+        name: "Hello Switch"
+        optimistic: true
 
-The Hub finds ESPHome devices on its own. It listens for them over mDNS (`_esphomelib._tcp`), so the device only has to be on the same network as the Hub.
+    button:
+      - platform: factory_reset
+        name: "Factory Reset"
+    ```
 
-1. Power the device. Give it a minute to join Wi-Fi.
-2. Open the MajorDom app and start adding a device. The ESPHome device appears in the list of discovered devices, under its `friendly_name` or its node name.
-3. Select it and pair.
-4. If the config has `encryption: key:`, the app asks for the API encryption key. Paste the key from your `secrets.yaml`.
+3. Make a setup code and write it on the board:
 
-If the config has `encryption: {}` (no key), the app asks for nothing. The Hub makes a key of its own and sets it on the device, so you never type one. From then on the device accepts only that key. If you reflash it with a key of your own, enter that key when you pair it again.
+    ```sh
+    python3 -c "import secrets; c = f'{secrets.randbelow(10**8):08d}'; print(c[:4] + '-' + c[4:])"
+    ```
 
-Once paired, the device shows its entities in the app: light, switch, sensor, binary sensor, text sensor, number, select, button, cover, fan and climate. Other entity types are mapped from what the device reports. Cameras and events are skipped.
+4. Plug the board in over USB, then build and flash it with your code. Pick the USB port when asked.
 
-The Hub reconnects by itself after a restart, and when the device goes offline and comes back.
+    ```sh
+    esphome -s setup_code 1234-5678 run hello.yaml
+    ```
 
-## Thread instead of Wi-Fi
+5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code. The Hub gives it Wi-Fi and pairs it.
 
-An ESP32-C6 or ESP32-H2 can join a Thread network instead of Wi-Fi. Use ESPHome's [`openthread`](https://esphome.io/components/openthread/) component. The Hub needs a Thread border router to reach it. The device is found over mDNS and paired as in step 3.
+Later updates go over the network with the same command and the same code.
 
-`openthread` takes the network only at build time, so each network needs its own firmware. For one firmware that gets its network at runtime, see [Thread Provisioning](thread-provisioning.md) below.
+### Thread instead of Wi-Fi
 
-## Set up over Bluetooth (advanced)
-
-A device does not have to know your Wi-Fi when you flash it. The Hub can give it its network over Bluetooth. This is useful when you ship the same firmware to many people.
-
-### Wi-Fi
-
-Build the device with ESPHome's [`esp32_improv`](https://esphome.io/components/esp32_improv/) and a `wifi:` block with no networks. The device advertises over Bluetooth. The Hub lists it as a new device, named after its node name. When you pair it, the Hub gives it its own Wi-Fi network, waits for the device to appear on the network, and pairs it as in step 3. The Hub needs a Wi-Fi network configured for this.
-
-The Hub sends the Wi-Fi password only over an encrypted Bluetooth link. ESPHome's stock `esp32_improv` does not set one up. For a device built with it, turn on **Unencrypted Bluetooth setup** in the ESPHome integration settings, for as short a time as you can. Anyone in Bluetooth range could read the password while it is on.
-
-### Authorize the Hub
-
-Anyone near an unprovisioned device could try to set it up. Two ways to stop that:
-
-- **A button.** Set `authorizer:` to a button. The device accepts the network for a minute after the button is pressed. The app tells you to press it.
-- **A setup code.** The device has an 8-digit code printed on it. The app asks for it, and the Hub proves it knows the code before anything is sent. This needs the MajorDom components.
-
-### MajorDom components
-
-The [MajorDom ESPHome components](components.md) add the secure parts:
-
-- [`esp32_improv`](ble-provisioning.md): ESPHome's component with setup code authentication.
-- [`ble_link_security`](ble-provisioning.md#encrypted-link): makes the device accept Wi-Fi passwords and Thread keys only over an encrypted link.
-- [`setup_code`](ble-provisioning.md#setup-code): the 8-digit code.
-- [`thread_provisioning`](thread-provisioning.md): gives a Thread node its network over Bluetooth.
-
-Add them to your config:
+On an ESP32-C6, C5 or H2, replace the `wifi:`, `esp32_improv:` and `ble_link_security:` blocks:
 
 ```yaml
 external_components:
   - source: github://MajorDom-Systems/esphome-components@develop
-    components: [esp32_improv, ble_link_security, setup_code]
+    components: [thread_provisioning, ble_link_security, setup_code]
+
+network:
+  enable_ipv6: true
+
+openthread:
+  network_key: 0xa300cb8d731d79235840c890f3926d74  # a placeholder
+
+thread_provisioning:
+  authorizer: none
+  setup_code: ${setup_code}
 ```
 
-`@develop` is the branch. These components are not in a tagged release yet.
+Keep `esp32_ble:` as it is. [Thread Provisioning](thread-provisioning.md) explains the placeholder.
 
-Compile each device with its own random code, and print it on the device:
+## Let an AI assistant write the config
 
-```sh
-esphome -s setup_code 1234-5678 compile my-node.yaml
-```
+Give an AI assistant this page and describe your device:
 
-Full working configs are in the repository: [`esp32c3_improv_secure.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/examples/esp32c3_improv_secure.yaml) (Wi-Fi) and [`xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/examples/xiao-esp32c6.yaml) (Thread).
-
-## Start over
-
-To forget Wi-Fi, Thread and the API key, add a factory reset button. The device goes back to unprovisioned.
-
-```yaml
-button:
-  - platform: factory_reset
-    name: "Factory Reset"
+```text
+Write an ESPHome config for a MajorDom device.
+Follow https://docs.majordom.io/esphome/index.md and the pages it links.
+Board: <your board>. Network: <Wi-Fi or Thread>.
+It should: <what the device does, on which pins>.
 ```
 
 ## Troubleshooting
 
-- **The device is not listed.** Check it is on the same network as the Hub, and that the config has `api:`. mDNS must not be blocked between them.
-- **Pairing asks for a key and rejects it.** The key must be the one in the flashed firmware. Reflash, or paste the right key.
-- **"The device did not answer over Bluetooth".** Move it closer to the Hub and try again.
-- **"The setup code is wrong".** Check the code printed on the device. After too many wrong codes, wait a minute.
-- **The device could not join the Wi-Fi.** Most ESP32 chips support only 2.4 GHz networks. Check the network is one of those and in range.
-
-## Reference
-
-- [Components](components.md): the list of MajorDom components and how to add them.
-- [BLE Provisioning](ble-provisioning.md): `esp32_improv`, the encrypted link and the setup code.
-- [Thread Provisioning](thread-provisioning.md): a Thread node's network over Bluetooth.
-- [Integration details](https://github.com/MajorDom-Systems/integration-esphome#readme): how the Hub integration maps ESPHome entities.
+- **The device is not listed.** Bring it within Bluetooth range of the Hub. Once it is on the network, check that mDNS is not blocked between it and the Hub.
+- **"The setup code is wrong".** Check the code you built it with. After too many wrong codes, wait a minute.
+- **The device could not join the Wi-Fi.** Most ESP32 chips support only 2.4 GHz networks.
+- **Pairing asks for a key and rejects it.** The config has a key of its own: enter that key, or reflash with `encryption: {}`.

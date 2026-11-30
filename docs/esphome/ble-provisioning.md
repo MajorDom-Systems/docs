@@ -2,7 +2,7 @@
 
 A node that ships without Wi-Fi gets its network from the MajorDom Hub over Bluetooth. The node side uses ESPHome's [Improv via BLE](https://www.improv-wifi.com/ble/). Three components in [esphome-components](https://github.com/MajorDom-Systems/esphome-components) make that exchange safe. For a Thread node, see [Thread Provisioning](thread-provisioning.md), which uses the same two safety parts.
 
-These components are on the `develop` branch, not in a release yet. See [Use](components.md#use).
+ESPHome's stock `esp32_improv` sends the Wi-Fi password over a plain link. The Hub refuses that unless **Unencrypted Bluetooth setup** is on in the ESPHome integration settings. Turn it on only for such a device, and only as long as the setup takes: anyone in Bluetooth range could read the password.
 
 ## esp32_improv
 

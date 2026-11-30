@@ -31,7 +31,7 @@ nav:
       - Example Integration: "integrations/example-integration.md"
       - Quality Checklist: "integrations/quality.md"
   - ESPHome:
-      - ESPHome 101: "esphome/index.md"
+      - Overview: "esphome/index.md"
       - Components: "esphome/components.md"
       - BLE Provisioning: "esphome/ble-provisioning.md"
       - Thread Provisioning: "esphome/thread-provisioning.md"

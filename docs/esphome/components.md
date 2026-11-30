@@ -15,10 +15,10 @@ Add the repository as an [external component source](https://esphome.io/componen
 
 ```yaml
 external_components:
-  - source: github://MajorDom-Systems/esphome-components@v0.1.0
-    components: [thread_provisioning]
+  - source: github://MajorDom-Systems/esphome-components@develop
+    components: [esp32_improv, ble_link_security, setup_code]  # Wi-Fi; Thread: thread_provisioning in place of esp32_improv
 ```
 
-`v0.1.0` has `thread_provisioning` only. The other components, the encrypted link and the setup code are on the `develop` branch and not in a release yet. To use them, replace `@v0.1.0` with `@develop` and list them in `components`.
+The configs in these docs use `@develop` until the next release: the only tag, `v0.1.0`, has `thread_provisioning` alone, without the encrypted link and the setup code.
 
 The repository's CI compiles every change against the ESPHome version pinned in its `requirements.txt` (`2026.9.1` today). Newer ESPHome releases are picked up by Dependabot and compile-checked before they are merged.
