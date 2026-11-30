@@ -110,13 +110,56 @@ thread_provisioning:
 
 Keep `esp32_ble:` as it is. [Thread Provisioning](thread-provisioning.md) explains the placeholder.
 
+## Entities that look right in the app
+
+Each entity becomes a parameter of the device. These options decide where it shows and how it behaves:
+
+| ESPHome option | In the app |
+|---|---|
+| `name` | The parameter's name. Its id comes from the name, so a rename creates a new parameter and breaks the automations using the old one. |
+| `entity_category: config` or `diagnostic` | Under the device's **Settings**, off the main screen. For calibration, intervals, restart buttons, signal strength, uptime. |
+| `disabled_by_default: true` | Hidden. |
+| `internal: true` | Not sent to the Hub at all. For helpers that only other entities use. |
+| `unit_of_measurement` | The unit: `°C`, `K`, `%`, `Pa`, `lx`, `W`, `kWh`, `J`, `A`, `V`, `Hz`, `ppm`, `µg/m³`, `m`, `m/s`, `s`, `kg` or `rpm`. Any other unit, `°F` included, shows a plain number. |
+| `device_class` | The unit, when `unit_of_measurement` is not set. |
+| `min_value`, `max_value`, `step` (number) | The slider's range and step. |
+| `options` (select) | The choices. |
+| `visual:` `min_temperature`, `max_temperature`, `temperature_step` (climate) | The target temperature's range and step. |
+
+A tap on the device's tile runs one everyday control: a switch, light, fan, button or select. Keep only one of them on the main screen, so the tap does what you expect, and move the rest under `entity_category: config`.
+
+```yaml
+sensor:
+  - platform: dht
+    pin: GPIO4
+    temperature:
+      name: "Temperature"  # on the main screen, in °C
+    humidity:
+      name: "Humidity"
+  - platform: wifi_signal
+    name: "Wi-Fi Signal"
+    entity_category: diagnostic  # under Settings
+
+number:
+  - platform: template
+    name: "Report Interval"
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 10
+    max_value: 600
+    step: 10
+    optimistic: true
+```
+
+See [Parameter UX](../integrations/parameter-ux.md) for how the app places parameters.
+
 ## Let an AI assistant write the config
 
-Give an AI assistant this page and describe your device:
+Give an AI assistant this prompt; the link is every ESPHome page of these docs in one file:
 
 ```text
 Write an ESPHome config for a MajorDom device.
-Follow https://docs.majordom.io/esphome/index.md and the pages it links.
+Follow https://docs.majordom.io/esphome/llms.txt: use the MajorDom components, no secrets, and the entity options for the app.
 Board: <your board>. Network: <Wi-Fi or Thread>.
 It should: <what the device does, on which pins>.
 ```
