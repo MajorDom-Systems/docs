@@ -1,34 +1,51 @@
 # ESPHome
 
-[ESPHome](https://esphome.io) turns an ESP32 into a smart device from a short YAML file. MajorDom pairs ESPHome devices from the app and controls them like any other device. New to ESPHome? Visit [esphome.io](https://esphome.io/guides/getting_started_command_line/) for the basics: YAML, boards, sensors. This page covers only what MajorDom adds and does differently.
+[ESPHome](https://esphome.io) turns an ESP32 into a smart device from a short YAML file. MajorDom's ESPHome is a superset of it: every ESPHome config works as it is, and MajorDom adds encrypted pairing and secure provisioning on top. New to ESPHome? Visit [esphome.io](https://esphome.io/guides/getting_started_command_line/) for the basics: YAML, boards, sensors. This page covers only what MajorDom adds and does differently.
 
-## What is different in MajorDom
+## Let an AI assistant write the config
 
-- **No secrets in the firmware.** A device ships without a network and without an API key. The Hub gives it its Wi-Fi or Thread network over Bluetooth, and sets its API key when it pairs. There is no `secrets.yaml`.
-- **The MajorDom components are always there.** Every config adds [esphome-components](components.md): they keep the network handover encrypted and tied to the device's setup code.
-- **A setup code per device.** An 8-digit code is built into each device and printed on it. The app asks for it, and only a Hub that knows it can set the device up. The code is passed at build time, never written in the YAML.
+Give an AI assistant this prompt; the link is every ESPHome page of these docs in one file:
+
+```text
+Write an ESPHome config for a MajorDom device.
+Follow https://docs.majordom.io/esphome/llms.txt: use the MajorDom components, and the entity options for the app.
+Board: <your board>. Network: <Wi-Fi from the Hub, Wi-Fi from secrets.yaml, or Thread>.
+It should: <what the device does, on which pins>.
+```
+
+## What MajorDom adds
+
+- **Encrypted pairing and secure provisioning.** The Hub finds a new device over Bluetooth, pairs over an encrypted link, and hands it its Wi-Fi or Thread network, then sets the device's API key. The network credentials and the API key never need to be in the firmware. This is an option, not a rule: Wi-Fi from your `secrets.yaml` works as usual. Other secrets, such as an OTA password or a web server login, still come from your YAML.
+- **A setup code, optional.** An 8-digit code built into the device and printed on it. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML.
+- **Thread provisioning.** An ESP32-C6, C5 or H2 joins the Hub's Thread network, handed over the same way as Wi-Fi.
+- **Discovery.** The Hub finds new devices over Bluetooth, and devices already on its network over mDNS.
+
+These come from the [MajorDom components](components.md).
+
+## What is different
+
 - **`api:` is required.** The Hub talks to the device over the ESPHome native API only. `encryption: {}` leaves the key to the Hub. A key of your own (`encryption: key:`) works too: the app then asks for it.
-- **Discovery is automatic.** The Hub finds new devices over Bluetooth, and devices already on its network over mDNS.
-- **Factory reset = unprovisioned.** A [`factory_reset`](https://esphome.io/components/button/factory_reset/) button erases the network and the key, and the device can be set up again.
-
-Supported entities: light, switch, sensor, binary sensor, text sensor, number, select, button, cover, fan and climate. Cameras and events are skipped.
+- **Factory reset returns the device to setup.** A [`factory_reset`](https://esphome.io/components/button/factory_reset/) button erases the network and the key, and the device can be set up again.
+- **Almost every entity is supported:** lights, switches, sensors, covers, fans, climate, locks, valves, water heaters, alarm panels, numbers, selects, text, dates and times, buttons and more. Firmware updates are hidden from the device screen. Not yet: cameras and images, sound and streams, events, raw infrared and radio frames.
 
 ## Choose a network
 
 | Network | Boards | Component | The Hub needs |
 |---|---|---|---|
-| Wi-Fi | any ESP32 | [`esp32_improv`](ble-provisioning.md) | a Wi-Fi network in its settings |
+| Wi-Fi, from the Hub | any ESP32 | [`esp32_improv`](ble-provisioning.md) | a Wi-Fi network in its settings |
+| Wi-Fi, from `secrets.yaml` | any ESP32 | ESPHome's [`wifi`](https://esphome.io/components/wifi/) | the same network, nothing to hand over |
 | Thread | ESP32-C6, C5, H2 | [`thread_provisioning`](thread-provisioning.md) | its Thread border router |
 | Ethernet | boards with an Ethernet port | ESPHome's [`ethernet`](https://esphome.io/components/ethernet/) | the same LAN, nothing to hand over |
 
 ## Hello world
 
-The simplest way to a working device: one switch, set up over Wi-Fi. You need an ESP32 with a USB cable, and Python 3.11 or newer.
+The simplest way to a working device: one switch. You need an ESP32 with a USB cable, and Python 3.11 or newer.
 
 1. Install ESPHome: `pip install esphome`.
-2. Save this as `hello.yaml`. Set `board` to [yours](https://registry.platformio.org/platforms/platformio/espressif32/boards).
+2. Save this template as `hello.yaml`. Set `board` to [yours](https://registry.platformio.org/platforms/platformio/espressif32/boards). Keep one network block: A is on, B and C are commented out. Each block stands alone, so deleting one never breaks another.
 
     ```yaml
+    # ===================== Base: every device =====================
     esphome:
       name: hello-majordom
 
@@ -37,17 +54,23 @@ The simplest way to a working device: one switch, set up over Wi-Fi. You need an
       framework:
         type: esp-idf
 
+    logger:
+
+    api:
+      encryption: {}  # no key: the Hub sets one when it pairs
+
+    # ===================== Network: keep one block =====================
+
+    # --- A. Wi-Fi from the Hub, over Bluetooth (any ESP32) ---
     external_components:
       - source: github://MajorDom-Systems/esphome-components@develop
         components: [esp32_improv, ble_link_security, setup_code]
 
-    logger:
-
-    wifi:  # no networks: the Hub sends its own over Bluetooth
+    wifi:  # no networks: the Hub sends its own
 
     esp32_improv:
       authorizer: none
-      setup_code: ${setup_code}  # passed at build time
+      setup_code: ${setup_code}  # passed at build time; delete this line to go without a code
 
     esp32_ble:  # an encrypted Bluetooth link for the handover
       auth_req_mode: sc_only
@@ -58,10 +81,36 @@ The simplest way to a working device: one switch, set up over Wi-Fi. You need an
       characteristics:
         - service: 00467768-6228-2272-4663-277478268000  # Improv
           characteristic: 00467768-6228-2272-4663-277478268003  # carries the Wi-Fi password
+    # --- end of A ---
 
-    api:
-      encryption: {}  # no key: the Hub sets one when it pairs
+    # --- B. Wi-Fi from your secrets.yaml (nothing to hand over) ---
+    # wifi:
+    #   ssid: !secret wifi_ssid
+    #   password: !secret wifi_password
+    # --- end of B ---
 
+    # --- C. Thread from the Hub, over Bluetooth (ESP32-C6, C5, H2) ---
+    # external_components:
+    #   - source: github://MajorDom-Systems/esphome-components@develop
+    #     components: [thread_provisioning, ble_link_security, setup_code]
+    #
+    # network:
+    #   enable_ipv6: true
+    #
+    # openthread:
+    #   network_key: 0xa300cb8d731d79235840c890f3926d74  # a placeholder: the Hub sends its own
+    #
+    # thread_provisioning:
+    #   authorizer: none
+    #   setup_code: ${setup_code}  # delete this line to go without a code
+    #
+    # esp32_ble:
+    #   auth_req_mode: sc_only
+    #   min_key_size: 16
+    #   max_key_size: 16
+    # --- end of C ---
+
+    # ===================== Your device =====================
     switch:
       - platform: template
         name: "Hello Switch"
@@ -72,43 +121,25 @@ The simplest way to a working device: one switch, set up over Wi-Fi. You need an
         name: "Factory Reset"
     ```
 
-3. Make a setup code and write it on the board:
+3. With block A or C, make a setup code and write it on the board (skip this without a code, or with block B):
 
     ```sh
     python3 -c "import secrets; c = f'{secrets.randbelow(10**8):08d}'; print(c[:4] + '-' + c[4:])"
     ```
 
-4. Plug the board in over USB, then build and flash it with your code. Pick the USB port when asked.
+4. Plug the board in over USB, then build and flash it. Pick the USB port when asked.
 
     ```sh
     esphome -s setup_code 1234-5678 run hello.yaml
     ```
 
-5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code. The Hub gives it Wi-Fi and pairs it.
+    Without a setup code: `esphome run hello.yaml`.
 
-Later updates go over the network with the same command and the same code.
+5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code if it has one. With A or C the Hub hands it the network, and then pairs it.
 
-### Thread instead of Wi-Fi
+Later updates go over the network with the same command.
 
-On an ESP32-C6, C5 or H2, replace the `wifi:`, `esp32_improv:` and `ble_link_security:` blocks:
-
-```yaml
-external_components:
-  - source: github://MajorDom-Systems/esphome-components@develop
-    components: [thread_provisioning, ble_link_security, setup_code]
-
-network:
-  enable_ipv6: true
-
-openthread:
-  network_key: 0xa300cb8d731d79235840c890f3926d74  # a placeholder
-
-thread_provisioning:
-  authorizer: none
-  setup_code: ${setup_code}
-```
-
-Keep `esp32_ble:` as it is. [Thread Provisioning](thread-provisioning.md) explains the placeholder.
+[Thread Provisioning](thread-provisioning.md) explains the placeholder network key in block C.
 
 ## Entities that look right in the app
 
@@ -126,14 +157,21 @@ Each entity becomes a parameter of the device. These options decide where it sho
 | `options` (select) | The choices. |
 | `visual:` `min_temperature`, `max_temperature`, `temperature_step` (climate) | The target temperature's range and step. |
 
-A tap on the device's tile runs one everyday control: a switch, light, fan, button or select. Keep only one of them on the main screen, so the tap does what you expect, and move the rest under `entity_category: config`.
-
 ```yaml
+switch:
+  - platform: gpio
+    pin: GPIO5
+    name: "Relay"  # the everyday control, on the main screen
+  - platform: template
+    name: "Child Lock"
+    entity_category: config  # under Settings
+    optimistic: true
+
 sensor:
   - platform: dht
     pin: GPIO4
     temperature:
-      name: "Temperature"  # on the main screen, in °C
+      name: "Temperature"  # a reading on the main screen, in °C
     humidity:
       name: "Humidity"
   - platform: wifi_signal
@@ -151,18 +189,10 @@ number:
     optimistic: true
 ```
 
+!!! tip "Pro tip"
+    A tap on the device's tile runs one everyday control: a switch, light, fan, button or select. Keep only one of them on the main screen, so the tap does what you expect, and move the rest under `entity_category: config`. Above, a tap toggles the relay.
+
 See [Parameter UX](../integrations/parameter-ux.md) for how the app places parameters.
-
-## Let an AI assistant write the config
-
-Give an AI assistant this prompt; the link is every ESPHome page of these docs in one file:
-
-```text
-Write an ESPHome config for a MajorDom device.
-Follow https://docs.majordom.io/esphome/llms.txt: use the MajorDom components, no secrets, and the entity options for the app.
-Board: <your board>. Network: <Wi-Fi or Thread>.
-It should: <what the device does, on which pins>.
-```
 
 ## Troubleshooting
 
