@@ -17,21 +17,20 @@
   </a>
 </p>
 
-Pre-releases and builds for development boards are hidden until **Show dev** is ticked. How builds are made and released is in the [README](https://github.com/MajorDom-Systems/firmware#releases).
+Pre-releases, prototype boards and what develop changes are hidden until **Dev** is switched on. How builds are made and released is in the [README](https://github.com/MajorDom-Systems/firmware#releases).
 
 ## Boards and packages
 
-A **board** is a piece of hardware (a MajorDom PCB or a supported stick) with one or more radio **slots**. A **package** is one firmware build for one chip, and each slot lists the packages it can run. Every package declares the **protocol** it speaks (`ezsp`, `spinel`, `silabs-cpc`, `zwave-serial-api`), so the SDK can pick the driver. The repository README describes the [layout](https://github.com/MajorDom-Systems/firmware#layout), [package naming](https://github.com/MajorDom-Systems/firmware#package-naming) and [board naming](https://github.com/MajorDom-Systems/firmware#board-naming).
+A **board** is a piece of hardware (a MajorDom PCB or a supported stick) with one or more **slots** for firmware. A **package** is one firmware build for one chip, and each slot lists the packages it can run. Every package declares the **protocol** it speaks (`ezsp`, `spinel`, `silabs-cpc`, `zwave-serial-api`), so the SDK can pick the driver. The repository README describes the [layout](https://github.com/MajorDom-Systems/firmware#layout), [package naming](https://github.com/MajorDom-Systems/firmware#package-naming) and [board naming](https://github.com/MajorDom-Systems/firmware#board-naming).
 
 ## The channel
 
-| File | What it holds |
-|---|---|
-| [`v1/boards.json`](https://majordom-systems.github.io/firmware/v1/boards.json) | Every public board and its slots |
-| [`v1/stable.json`](https://majordom-systems.github.io/firmware/v1/stable.json) | Builds promoted to stable |
-| [`v1/dev.json`](https://majordom-systems.github.io/firmware/v1/dev.json) | Every build, pre-releases included; downgrades allowed |
+| Feed | Built from | What it holds |
+|---|---|---|
+| [`v1/stable.json`](https://majordom-systems.github.io/firmware/v1/stable.json) | `master` | Full releases, and master's boards and containers |
+| [`v1/dev.json`](https://majordom-systems.github.io/firmware/v1/dev.json) | `develop` | Full releases and pre-releases, and develop's boards (prototypes included) and containers; downgrades allowed |
 
-`stable.json` and `dev.json` carry a [minisign](https://jedisct1.github.io/minisign/) signature next to them (`.minisig`) and expire after 90 days unless re-signed, so a stale or tampered copy is refused. Each entry gives the file URL, its size and sha256, the protocol and the serial settings. Verify by hand:
+Each feed is self-contained: its firmware, its boards and the containers a hub runs next to its radios, pinned by digest. A hub reads one feed. Both carry a [minisign](https://jedisct1.github.io/minisign/) signature next to them (`.minisig`) and expire after 90 days unless re-signed, so a stale or tampered copy is refused. Each entry gives the file URL, its size and sha256, the protocol and the serial settings. Verify by hand:
 
 ```bash
 curl -sO https://majordom-systems.github.io/firmware/v1/stable.json
@@ -43,7 +42,9 @@ minisign -V -P RWTsJmUaNF5r45iUoM5IH5iytacQ0dF7Je13wg8L8dOdRuU8znTbNW7d -m stabl
 
 The radios become peripherals: an integration asks for a capability such as `zigbee/ezsp`, and the Hub hands over whichever stick or soldered radio runs firmware speaking that protocol. See [Peripherals](../integrations/peripherals.md#radios).
 
-The integration SDK bundles a copy of the channel as an offline fallback and, on start, replaces it with the live channel when its signatures verify. With it the SDK recognises a plugged-in stick, picks its driver by protocol, and knows which firmware it can be flashed with. On a MajorDom Hub, the radios wired on the board are described by `/etc/majordom/board.json`, which is generated from the board's manifest (see the [README](https://github.com/MajorDom-Systems/firmware#layout)).
+The integration SDK bundles a copy of both feeds as an offline fallback and, on start, replaces it with the live feeds when their signatures verify. The hub's feed is `stable` unless `MAJORDOM_FIRMWARE_CHANNEL=dev`. With it the SDK recognises a plugged-in stick by its USB IDs, picks its driver by protocol, knows which firmware it can be flashed with, and runs the containers at the listed digests.
+
+A board wired inside the hub can't announce itself, so the OS image names it: `/etc/majordom/fixed-boards` lists one board per line, a board id (`majordom/hub1-cm4/r1`) or the path of a local `board.toml` for a hand-wired kit. The SDK takes each board's slots from the feed and runs them with their default firmware's driver, serial settings and reset line. Boards can be combined, as long as they don't share a pin.
 
 ## Flashing by hand
 
