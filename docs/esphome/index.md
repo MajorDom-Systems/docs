@@ -59,13 +59,12 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
     api:
       encryption: {}  # no key: the Hub sets one when it pairs
 
+    external_components:  # the MajorDom components; each builds only when a block below uses it
+      - source: github://MajorDom-Systems/esphome-components@develop
+
     # ===================== Network: keep one block =====================
 
     # --- A. Wi-Fi from the Hub, over Bluetooth (any ESP32) ---
-    external_components:
-      - source: github://MajorDom-Systems/esphome-components@develop
-        components: [esp32_improv, ble_link_security, setup_code]
-
     wifi:  # no networks: the Hub sends its own
 
     esp32_improv:
@@ -90,10 +89,6 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
     # --- end of B ---
 
     # --- C. Thread from the Hub, over Bluetooth (ESP32-C6, C5, H2) ---
-    # external_components:
-    #   - source: github://MajorDom-Systems/esphome-components@develop
-    #     components: [thread_provisioning, ble_link_security, setup_code]
-    #
     # network:
     #   enable_ipv6: true
     #
