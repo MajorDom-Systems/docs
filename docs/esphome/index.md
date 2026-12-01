@@ -16,7 +16,7 @@ It should: <what the device does, on which pins>.
 ## What MajorDom adds
 
 - **Encrypted pairing and secure provisioning.** The Hub finds a new device over Bluetooth, pairs over an encrypted link, and hands it its Wi-Fi or Thread network, then sets the device's API key. The network credentials and the API key never need to be in the firmware. This is an option, not a rule: Wi-Fi from your `secrets.yaml` works as usual. Other secrets, such as an OTA password or a web server login, still come from your YAML.
-- **A setup code, optional.** An 8-digit code built into the device and printed on it. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML. The network packages expect one; to go without, use the [components](components.md) directly.
+- **A setup code, optional.** An 8-digit code built into the device and printed on it. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML.
 - **Thread provisioning.** An ESP32-C6, C5 or H2 joins the Hub's Thread network, handed over the same way as Wi-Fi.
 - **Discovery.** The Hub finds new devices over Bluetooth, and devices already on its network over mDNS.
 
@@ -53,9 +53,13 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
       framework:
         type: esp-idf
 
-    packages:  # the network: keep one line
-      majordom-network: github://MajorDom-Systems/esphome-components/packages/wifi-from-hub.yaml@develop
-      # majordom-network: github://MajorDom-Systems/esphome-components/packages/thread-from-hub.yaml@develop  # ESP32-C6, C5, H2
+    packages:
+      majordom:
+        url: https://github.com/MajorDom-Systems/esphome-components
+        ref: develop
+        files:  # the network: keep one
+          - packages/wifi-from-hub.yaml
+          # - packages/thread-from-hub.yaml  # ESP32-C6, C5, H2
 
     switch:
       - platform: template
@@ -69,32 +73,33 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
 
     The package is the network part of the device: the MajorDom components, `api:` with the key left to the Hub, and the Bluetooth handover. See [`wifi-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-from-hub.yaml) and [`thread-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-from-hub.yaml). Anything you set in your own file overrides it, for example `logger: level: DEBUG`.
 
-3. Make a setup code and write it on the board:
+3. Optional: make a setup code and write it on the board. Without one, any Hub in Bluetooth range can set the device up.
 
     ```sh
     python3 -c "import secrets; c = f'{secrets.randbelow(10**8):08d}'; print(c[:4] + '-' + c[4:])"
     ```
 
-4. Plug the board in over USB, then build and flash it with your code. Pick the USB port when asked.
+4. Plug the board in over USB, then build and flash it. Pick the USB port when asked.
 
     ```sh
     esphome -s setup_code <your code> run hello.yaml
     ```
 
-5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code. The Hub hands it the network, and then pairs it.
+    Without a setup code: `esphome run hello.yaml`.
+
+5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code if it has one. The Hub hands it the network, and then pairs it.
 
 Later updates go over the network with the same command.
 
-**Wi-Fi from your `secrets.yaml` instead:** replace `packages:` with ESPHome's own [`wifi`](https://esphome.io/components/wifi/) block and `api:`, and build without a setup code:
+## Reflashing
 
-```yaml
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+A reflash, over the network or USB, keeps the device paired: the network the Hub handed over, the API key it set, and the device's place in the app, even after you edit the YAML or rename the device. Pairing is lost only when:
 
-api:
-  encryption: {}  # no key: the Hub sets one when it pairs
-```
+- **The flash is erased**, for example by a web flasher's "erase" option. It's the same as a factory reset: remove the device in the app, then set it up again.
+- **The API key changes:** a key of your own replaces `encryption: {}`, or your key is edited. The app asks for the new key.
+- **The network changes:** Wi-Fi from the Hub, from `secrets.yaml`, or Thread. Remove the device in the app and set it up again.
+
+Renaming an entity keeps the pairing, but creates a new parameter: automations using the old one stop working.
 
 For more components, other ways to flash, and the finer details of the YAML, see the [ESPHome docs](https://esphome.io/components/).
 
