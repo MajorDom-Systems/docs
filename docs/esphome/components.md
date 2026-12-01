@@ -15,8 +15,8 @@ The quickest way is a network package: it brings the components with the rest of
 
 | Package | For |
 |---|---|
-| [`wifi-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-from-hub.yaml) | Wi-Fi handed over by the Hub, any ESP32 |
-| [`thread-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-from-hub.yaml) | Thread handed over by the Hub, ESP32-C6, C5, H2 |
+| [`wifi-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-provision.yaml) | Wi-Fi provisioned over Bluetooth by the Hub or the app, any ESP32 |
+| [`thread-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-provision.yaml) | Thread provisioned over Bluetooth by the Hub or the app, ESP32-C6, C5, H2 |
 
 To use the components on their own, add the repository as an [external component source](https://esphome.io/components/external_components/):
 
