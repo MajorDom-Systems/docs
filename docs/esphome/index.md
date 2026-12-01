@@ -77,11 +77,17 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
 
 4. Plug the board in over USB, then build and flash it. Pick the USB port when asked.
 
+    With a setup code:
+
     ```sh
     esphome -s setup_code <your code> run hello.yaml
     ```
 
-    Without a setup code: `esphome run hello.yaml`.
+    Without one:
+
+    ```sh
+    esphome run hello.yaml
+    ```
 
 5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code if it has one. The Hub hands it the network, and then pairs it.
 
