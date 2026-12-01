@@ -1,6 +1,6 @@
 # ESPHome
 
-[ESPHome](https://esphome.io) turns an ESP32 into a smart device from a short YAML file. MajorDom's ESPHome is a superset of it: every ESPHome config works as it is, and MajorDom adds encrypted pairing and secure provisioning on top. New to ESPHome? Visit [esphome.io](https://esphome.io/guides/getting_started_command_line/) for the basics: YAML, boards, sensors. This page covers only what MajorDom adds and does differently.
+[ESPHome](https://esphome.io) turns an ESP32 into a smart device from a short YAML file. MajorDom's ESPHome is a superset of it: every ESPHome config works as it is, and MajorDom adds encrypted pairing and secure provisioning on top.
 
 ## Let an AI assistant write the config
 
@@ -140,6 +140,8 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
 Later updates go over the network with the same command.
 
 [Thread Provisioning](thread-provisioning.md) explains the placeholder network key in block C.
+
+For more components, other ways to flash, and the finer details of the YAML, see the [ESPHome docs](https://esphome.io/components/).
 
 ## Entities that look right in the app
 
