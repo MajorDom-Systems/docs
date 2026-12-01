@@ -25,12 +25,12 @@ network:
   enable_ipv6: true
 
 openthread:
-  # The placeholder network: 32 hex digits, the first not 0. Not a secret, but give each product its own.
+  # The placeholder network: 32 hex digits, the first not 0. Not a secret: it only marks the node as unprovisioned.
   network_key: 0xa300cb8d731d79235840c890f3926d74
 
 thread_provisioning:
   authorizer: boot_button  # optional
-  setup_code: ${setup_code}  # passed at build time: esphome -s setup_code 1234-5678 ...
+  setup_code: ${setup_code}  # passed at build time: esphome -s setup_code <your code> ...
 
 esp32_ble:  # the dataset is accepted only over an encrypted link
   auth_req_mode: sc_only
@@ -54,7 +54,7 @@ binary_sensor:
 - **authorized_duration** (*Optional*, Time): How long a press authorizes. Defaults to `1min`.
 - **attach_timeout** (*Optional*, Time): How long the node tries to attach with a dataset before it goes back to waiting. Defaults to `60s`.
 - **require_encryption** (*Optional*, boolean): Accept a dataset only over an encrypted BLE link (see [Encrypted link](ble-provisioning.md#encrypted-link)). Defaults to `true`. `esp32_ble:` must then set `auth_req_mode: sc_only` (or `sc_bond`) and `min_key_size: 16`.
-- **setup_code** (*Optional*, string): An 8-digit [setup code](ble-provisioning.md#setup-code). When set, the dataset is accepted only from a client that proves it knows the code, and it travels sealed by that session.
+- **setup_code** (*Optional*, string): An 8-digit [setup code](ble-provisioning.md#setup-code); an empty string is no code. When set, the dataset is accepted only from a client that proves it knows the code, and it travels sealed by that session.
 
 The `openthread:` block must have `network_key` and no `tlv` or `force_dataset` (a `tlv` would be a real network; `force_dataset` would replace the provisioned dataset on every boot). The build fails otherwise.
 

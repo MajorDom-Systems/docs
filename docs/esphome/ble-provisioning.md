@@ -6,7 +6,7 @@ ESPHome's stock `esp32_improv` sends the Wi-Fi password over a plain link. The H
 
 ## esp32_improv
 
-The component overrides ESPHome's built-in `esp32_improv` (a copy of the one in ESPHome 2026.9.1) and adds `setup_code`. Everything else works as in ESPHome.
+The component overrides ESPHome's built-in `esp32_improv` (a copy of the one in ESPHome 2026.9.1) and adds `setup_code`. Everything else works as in ESPHome. ESPHome 2026.11 renamed the built-in to `improv_ble`, which this one doesn't override yet: build with ESPHome 2026.9.1.
 
 ```yaml
 external_components:
@@ -37,7 +37,7 @@ api:
 ```
 
 - **authorizer** (*Required*, ID or `none`): A binary sensor, usually a button. When set, Wi-Fi settings are accepted only within `authorized_duration` after it turns on. With `none`, and without a `setup_code`, they are accepted at any time.
-- **setup_code** (*Optional*, string): The 8-digit [setup code](#setup-code).
+- **setup_code** (*Optional*, string): The 8-digit [setup code](#setup-code). An empty string is no code.
 - **authorized_duration** (*Optional*, Time): How long a press authorizes. Defaults to `1min`.
 - **identify_duration** (*Optional*, Time): How long the status indicator blinks after an Improv identify request. Defaults to `10s`.
 - **wifi_timeout** (*Optional*, Time): How long the node tries a new network before it goes back to waiting. Defaults to `90s`.
@@ -68,8 +68,10 @@ esp32_improv:
 ```
 
 ```sh
-esphome -s setup_code 1234-5678 compile device.yaml
+esphome -s setup_code <your code> compile device.yaml
 ```
+
+Without `-s setup_code`, the [network packages](components.md#use) build with no code: they default it to an empty string, which the command line overrides.
 
 Only a verifier is compiled in (a random salt, the iteration count and two derived values), so the code cannot be read back from the firmware except by guessing. Codes that repeat a digit eight times, `12345678` and `87654321` are refused at build time.
 

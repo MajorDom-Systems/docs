@@ -11,7 +11,14 @@
 
 ## Use
 
-Add the repository as an [external component source](https://esphome.io/components/external_components/):
+The quickest way is a network package: it brings the components with the rest of the device's network part. See [Hello world](index.md#hello-world).
+
+| Package | For |
+|---|---|
+| [`wifi-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-from-hub.yaml) | Wi-Fi handed over by the Hub, any ESP32 |
+| [`thread-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-from-hub.yaml) | Thread handed over by the Hub, ESP32-C6, C5, H2 |
+
+To use the components on their own, add the repository as an [external component source](https://esphome.io/components/external_components/):
 
 ```yaml
 external_components:
@@ -21,4 +28,6 @@ external_components:
 
 The configs in these docs use `@develop` until the next release: the only tag, `v0.1.0`, has `thread_provisioning` alone, without the encrypted link and the setup code.
 
-The repository's CI compiles every change against the ESPHome version pinned in its `requirements.txt` (`2026.9.1` today). Newer ESPHome releases are picked up by Dependabot and compile-checked before they are merged.
+The repository's CI compiles every change against the ESPHome version pinned in its `requirements.txt` (`2026.9.1` today), and checks that the packages build with and without a setup code. Newer ESPHome releases are picked up by Dependabot and compile-checked before they are merged.
+
+ESPHome 2026.11 renamed `esp32_improv` to `improv_ble`, which this repository's `esp32_improv` doesn't override yet: build Wi-Fi devices with ESPHome 2026.9.1 until it does.

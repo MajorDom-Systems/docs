@@ -41,7 +41,11 @@ These come from the [MajorDom components](components.md).
 
 The simplest way to a working device: one switch. You need an ESP32 with a USB cable, and Python 3.11 or newer.
 
-1. Install ESPHome: `pip install esphome`.
+1. Install ESPHome 2026.9.1, the version the MajorDom components are built for:
+
+    ```sh
+    pip install esphome==2026.9.1
+    ```
 2. Save this as `hello.yaml`. Set `board` to [yours](https://registry.platformio.org/platforms/platformio/espressif32/boards).
 
     ```yaml
