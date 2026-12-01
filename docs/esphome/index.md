@@ -16,7 +16,7 @@ It should: <what the device does, on which pins>.
 ## What MajorDom adds
 
 - **Encrypted pairing and secure provisioning.** The Hub finds a new device over Bluetooth, pairs over an encrypted link, and hands it its Wi-Fi or Thread network, then sets the device's API key. The network credentials and the API key never need to be in the firmware. This is an option, not a rule: Wi-Fi from your `secrets.yaml` works as usual. Other secrets, such as an OTA password or a web server login, still come from your YAML.
-- **A setup code, optional.** An 8-digit code built into the device and printed on it. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML.
+- **A setup code, optional.** An 8-digit code built into the device and printed on it. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML. The network packages expect one; to go without, use the [components](components.md) directly.
 - **Thread provisioning.** An ESP32-C6, C5 or H2 joins the Hub's Thread network, handed over the same way as Wi-Fi.
 - **Discovery.** The Hub finds new devices over Bluetooth, and devices already on its network over mDNS.
 
@@ -30,11 +30,11 @@ These come from the [MajorDom components](components.md).
 
 ## Choose a network
 
-| Network | Boards | Component | The Hub needs |
+| Network | Boards | What to add | The Hub needs |
 |---|---|---|---|
-| Wi-Fi, from the Hub | any ESP32 | [`esp32_improv`](ble-provisioning.md) | a Wi-Fi network in its settings |
+| Wi-Fi, from the Hub | any ESP32 | package [`wifi-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-from-hub.yaml), [`esp32_improv`](ble-provisioning.md) inside | a Wi-Fi network in its settings |
 | Wi-Fi, from `secrets.yaml` | any ESP32 | ESPHome's [`wifi`](https://esphome.io/components/wifi/) | the same network, nothing to hand over |
-| Thread | ESP32-C6, C5, H2 | [`thread_provisioning`](thread-provisioning.md) | its Thread border router |
+| Thread | ESP32-C6, C5, H2 | package [`thread-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-from-hub.yaml), [`thread_provisioning`](thread-provisioning.md) inside | its Thread border router |
 | Ethernet | boards with an Ethernet port | ESPHome's [`ethernet`](https://esphome.io/components/ethernet/) | the same LAN, nothing to hand over |
 
 ## Hello world
@@ -42,10 +42,9 @@ These come from the [MajorDom components](components.md).
 The simplest way to a working device: one switch. You need an ESP32 with a USB cable, and Python 3.11 or newer.
 
 1. Install ESPHome: `pip install esphome`.
-2. Save this template as `hello.yaml`. Set `board` to [yours](https://registry.platformio.org/platforms/platformio/espressif32/boards). Keep one network block: A is on, B and C are commented out. Each block stands alone, so deleting one never breaks another.
+2. Save this as `hello.yaml`. Set `board` to [yours](https://registry.platformio.org/platforms/platformio/espressif32/boards).
 
     ```yaml
-    # ===================== Base: every device =====================
     esphome:
       name: hello-majordom
 
@@ -54,58 +53,10 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
       framework:
         type: esp-idf
 
-    logger:
+    packages:  # the network: keep one line
+      majordom-network: github://MajorDom-Systems/esphome-components/packages/wifi-from-hub.yaml@develop
+      # majordom-network: github://MajorDom-Systems/esphome-components/packages/thread-from-hub.yaml@develop  # ESP32-C6, C5, H2
 
-    api:
-      encryption: {}  # no key: the Hub sets one when it pairs
-
-    external_components:  # the MajorDom components; each builds only when a block below uses it
-      - source: github://MajorDom-Systems/esphome-components@develop
-
-    # ===================== Network: keep one block =====================
-
-    # --- A. Wi-Fi from the Hub, over Bluetooth (any ESP32) ---
-    wifi:  # no networks: the Hub sends its own
-
-    esp32_improv:
-      authorizer: none
-      setup_code: ${setup_code}  # passed at build time; delete this line to go without a code
-
-    esp32_ble:  # an encrypted Bluetooth link for the handover
-      auth_req_mode: sc_only
-      min_key_size: 16
-      max_key_size: 16
-
-    ble_link_security:
-      characteristics:
-        - service: 00467768-6228-2272-4663-277478268000  # Improv
-          characteristic: 00467768-6228-2272-4663-277478268003  # carries the Wi-Fi password
-    # --- end of A ---
-
-    # --- B. Wi-Fi from your secrets.yaml (nothing to hand over) ---
-    # wifi:
-    #   ssid: !secret wifi_ssid
-    #   password: !secret wifi_password
-    # --- end of B ---
-
-    # --- C. Thread from the Hub, over Bluetooth (ESP32-C6, C5, H2) ---
-    # network:
-    #   enable_ipv6: true
-    #
-    # openthread:
-    #   network_key: 0xa300cb8d731d79235840c890f3926d74  # a placeholder: the Hub sends its own
-    #
-    # thread_provisioning:
-    #   authorizer: none
-    #   setup_code: ${setup_code}  # delete this line to go without a code
-    #
-    # esp32_ble:
-    #   auth_req_mode: sc_only
-    #   min_key_size: 16
-    #   max_key_size: 16
-    # --- end of C ---
-
-    # ===================== Your device =====================
     switch:
       - platform: template
         name: "Hello Switch"
@@ -116,25 +67,34 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
         name: "Factory Reset"
     ```
 
-3. With block A or C, make a setup code and write it on the board (skip this without a code, or with block B):
+    The package is the network part of the device: the MajorDom components, `api:` with the key left to the Hub, and the Bluetooth handover. See [`wifi-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-from-hub.yaml) and [`thread-from-hub.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-from-hub.yaml). Anything you set in your own file overrides it, for example `logger: level: DEBUG`.
+
+3. Make a setup code and write it on the board:
 
     ```sh
     python3 -c "import secrets; c = f'{secrets.randbelow(10**8):08d}'; print(c[:4] + '-' + c[4:])"
     ```
 
-4. Plug the board in over USB, then build and flash it. Pick the USB port when asked.
+4. Plug the board in over USB, then build and flash it with your code. Pick the USB port when asked.
 
     ```sh
-    esphome -s setup_code 1234-5678 run hello.yaml
+    esphome -s setup_code <your code> run hello.yaml
     ```
 
-    Without a setup code: `esphome run hello.yaml`.
-
-5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code if it has one. With A or C the Hub hands it the network, and then pairs it.
+5. In the MajorDom app, add a device. `hello-majordom` appears; select it and enter the setup code. The Hub hands it the network, and then pairs it.
 
 Later updates go over the network with the same command.
 
-[Thread Provisioning](thread-provisioning.md) explains the placeholder network key in block C.
+**Wi-Fi from your `secrets.yaml` instead:** replace `packages:` with ESPHome's own [`wifi`](https://esphome.io/components/wifi/) block and `api:`, and build without a setup code:
+
+```yaml
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption: {}  # no key: the Hub sets one when it pairs
+```
 
 For more components, other ways to flash, and the finer details of the YAML, see the [ESPHome docs](https://esphome.io/components/).
 
