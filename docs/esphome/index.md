@@ -15,8 +15,8 @@ It should: <what the device does, on which pins>.
 
 ## What MajorDom adds
 
-- **Encrypted pairing and secure provisioning.** The Hub finds a new device over Bluetooth, pairs over an encrypted link, and hands it its Wi-Fi or Thread network, then sets the device's API key. The network credentials and the API key never need to be in the firmware. This is an option, not a rule: Wi-Fi from your `secrets.yaml` works as usual. Other secrets, such as an OTA password or a web server login, still come from your YAML.
-- **A setup code, optional.** An 8-digit code built into the device and printed on it. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML.
+- **Encrypted pairing and secure provisioning.** The Hub finds a new device over Bluetooth, pairs over an encrypted link, and hands it its Wi-Fi or Thread network, then sets the device's API key. The network credentials and the API key never need to be in the firmware. This is an option, not a rule: Wi-Fi from your `secrets.yaml` works as usual.
+- **A setup code, optional.** An 8-digit code built into the device. With one, the app asks for it, and only a Hub that knows it can set the device up; the code never crosses the air. Without one, the handover is still encrypted, but any Hub in Bluetooth range can take the device, unless an `authorizer` button guards it. The code is passed at build time, never written in the YAML.
 - **Thread provisioning.** An ESP32-C6, C5 or H2 joins the Hub's Thread network, handed over the same way as Wi-Fi.
 - **Discovery.** The Hub finds new devices over Bluetooth, and devices already on its network over mDNS.
 
@@ -26,7 +26,7 @@ These come from the [MajorDom components](components.md).
 
 - **`api:` is required.** The Hub talks to the device over the ESPHome native API only. `encryption: {}` leaves the key to the Hub. A key of your own (`encryption: key:`) works too: the app then asks for it.
 - **Factory reset returns the device to setup.** A [`factory_reset`](https://esphome.io/components/button/factory_reset/) button erases the network and the key, and the device can be set up again.
-- **Almost every entity is supported:** lights, switches, sensors, covers, fans, climate, locks, valves, water heaters, alarm panels, numbers, selects, text, dates and times, buttons and more. Firmware updates are hidden from the device screen. Not yet: cameras and images, sound and streams, events, raw infrared and radio frames.
+- **Almost every entity is supported by MajorDom:** lights, switches, sensors, covers, fans, climate, locks, valves, water heaters, alarm panels, numbers, selects, text, dates and times, buttons and more. Firmware updates are hidden from the device screen. The others, such as cameras and images, sound and streams, events, raw infrared and radio frames, keep working on the device; MajorDom just doesn't recognize them yet.
 
 ## Choose a network
 
