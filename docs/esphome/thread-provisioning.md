@@ -18,18 +18,24 @@ A factory reset (for example the [`factory_reset`](https://esphome.io/components
 
 ```yaml
 external_components:
-  - source: github://MajorDom-Systems/esphome-components@v0.1.0
-    components: [thread_provisioning]
+  - source: github://MajorDom-Systems/esphome-components@develop
+    components: [thread_provisioning, ble_link_security, setup_code]
 
 network:
   enable_ipv6: true
 
 openthread:
-  # The placeholder network: 32 hex digits, the first not 0. Not a secret, but give each product its own.
+  # The placeholder network: 32 hex digits, the first not 0. Not a secret: it only marks the node as unprovisioned.
   network_key: 0xa300cb8d731d79235840c890f3926d74
 
 thread_provisioning:
   authorizer: boot_button  # optional
+  setup_code: ${setup_code}  # passed at build time: esphome -s setup_code <your code> ...
+
+esp32_ble:  # the dataset is accepted only over an encrypted link
+  auth_req_mode: sc_only
+  min_key_size: 16
+  max_key_size: 16
 
 api:
   encryption: {}  # no key: the controller sets one at pairing
@@ -47,10 +53,12 @@ binary_sensor:
 - **authorizer** (*Optional*, ID): A binary sensor. When set, a dataset is accepted only within `authorized_duration` after it turns on (a button press). `none` or absent: always accepted while unprovisioned.
 - **authorized_duration** (*Optional*, Time): How long a press authorizes. Defaults to `1min`.
 - **attach_timeout** (*Optional*, Time): How long the node tries to attach with a dataset before it goes back to waiting. Defaults to `60s`.
+- **require_encryption** (*Optional*, boolean): Accept a dataset only over an encrypted BLE link (see [Encrypted link](ble-provisioning.md#encrypted-link)). Defaults to `true`. `esp32_ble:` must then set `auth_req_mode: sc_only` (or `sc_bond`) and `min_key_size: 16`.
+- **setup_code** (*Optional*, string): An 8-digit [setup code](ble-provisioning.md#setup-code); an empty string is no code. When set, the dataset is accepted only from a client that proves it knows the code, and it travels sealed by that session.
 
 The `openthread:` block must have `network_key` and no `tlv` or `force_dataset` (a `tlv` would be a real network; `force_dataset` would replace the provisioned dataset on every boot). The build fails otherwise.
 
-A complete example (Seeed XIAO ESP32-C6, also a Bluetooth proxy once on Thread) is in the repository: [`examples/xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/examples/xiao-esp32c6.yaml).
+A complete example (Seeed XIAO ESP32-C6, also a Bluetooth proxy once on Thread) is in the repository: [`examples/xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/examples/xiao-esp32c6.yaml).
 
 ## Protocol
 
@@ -76,12 +84,20 @@ A frame is `command, length, data…, checksum`, the checksum being the low byte
 | `0x04` | attached | `0x03` | unable to attach within `attach_timeout` |
 | | | `0x04` | not authorized |
 | | | `0x05` | invalid or incomplete dataset |
+| | | `0x06` | setup code authentication failed |
+| | | `0x07` | too many wrong setup codes |
 | | | `0xFF` | unknown |
 
 ## Security
 
-The dataset holds the Thread network key. The node never logs it and wipes its copies once used, but over the air the service is plain BLE: anyone in range while the node is unprovisioned can read what a client writes, or write a dataset of their own. Use an `authorizer` on products where a button press is acceptable, and provision in a trusted place. Encrypting the exchange is planned.
+The dataset holds the Thread network key. The node never logs it and wipes its copies once used.
+
+- With `require_encryption` (the default), the RPC characteristic accepts a write only over an encrypted BLE link (LE Secure Connections, "Just Works"). This stops passive sniffing. It does not check who is on the other end, so anyone in range could still write a dataset of their own while the node is unprovisioned.
+- With a `setup_code`, only a client that knows the code can provision the node, and the dataset travels sealed by that session.
+- With an `authorizer`, a dataset is accepted only for a minute after a button press.
+
+Use a setup code, or an authorizer, on every product.
 
 ## In MajorDom
 
-The Hub's ESPHome integration discovers unprovisioned nodes by the service UUID and offers them as new devices. Pairing one gives it the Hub's Thread network, waits for it on mDNS (through the Hub's border router), sets its API key over the zero PSK, and adds it.
+The Hub's ESPHome integration discovers unprovisioned nodes by the service UUID and offers them as new devices. Pairing one first secures the BLE link, then gives the node the Hub's Thread network (with the setup code, if you entered one), waits for it on mDNS (through the Hub's border router), sets its API key over the zero PSK, and adds it. If the node has no setup code, leave the field empty.
