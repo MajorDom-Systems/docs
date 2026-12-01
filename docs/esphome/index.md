@@ -53,13 +53,9 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
       framework:
         type: esp-idf
 
-    packages:
-      majordom:
-        url: https://github.com/MajorDom-Systems/esphome-components
-        ref: develop
-        files:  # the network: keep one
-          - packages/wifi-from-hub.yaml
-          # - packages/thread-from-hub.yaml  # ESP32-C6, C5, H2
+    packages:  # the network: keep one
+      wifi-from-hub: github://MajorDom-Systems/esphome-components/packages/wifi-from-hub.yaml@develop
+      # thread-from-hub: github://MajorDom-Systems/esphome-components/packages/thread-from-hub.yaml@develop  # ESP32-C6, C5, H2
 
     switch:
       - platform: template
