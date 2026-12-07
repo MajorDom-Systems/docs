@@ -1,0 +1,27 @@
+{
+  "integration-sdk": {
+    "repo": "https://github.com/MajorDom-Systems/integration-sdk",
+    "branch": "master",
+    "commit": "0e054194a43acb94bcdf09d4dbee3f56a11faf3a"
+  },
+  "integration-template": {
+    "repo": "https://github.com/MajorDom-Systems/integration-template",
+    "branch": "master",
+    "commit": "53ac1bddf8a65b1b44bd2ddfa170bc870535a31f"
+  },
+  "integration-matter": {
+    "repo": "https://github.com/MajorDom-Systems/integration-matter",
+    "branch": "master",
+    "commit": "00fc0bfef137f421b5b9bd4912661bce769fa01b"
+  },
+  "integration-zigbee": {
+    "repo": "https://github.com/MajorDom-Systems/integration-zigbee",
+    "branch": "master",
+    "commit": "6d087e32dfedebdb0c79b1dafba164a6acb6f617"
+  },
+  "integration-homekit": {
+    "repo": "https://github.com/MajorDom-Systems/integration-homekit",
+    "branch": "master",
+    "commit": "1929fd4ffb786aeea91d17254dd9ae34ae770d39"
+  }
+}
