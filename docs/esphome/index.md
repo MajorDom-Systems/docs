@@ -32,9 +32,9 @@ These come from the [MajorDom components](components.md).
 
 | Network | Boards | What to add | The Hub needs |
 |---|---|---|---|
-| Wi-Fi, provisioned over Bluetooth | any ESP32 | package [`wifi-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-provision.yaml), [`esp32_improv`](ble-provisioning.md) inside | a Wi-Fi network in its settings |
+| Wi-Fi, provisioned over Bluetooth | any ESP32 | package [`wifi-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/packages/wifi-provision.yaml), [`esp32_improv`](ble-provisioning.md) inside | a Wi-Fi network in its settings |
 | Wi-Fi, from `secrets.yaml` | any ESP32 | ESPHome's [`wifi`](https://esphome.io/components/wifi/) | the same network, nothing to hand over |
-| Thread, provisioned over Bluetooth | ESP32-C6, C5, H2 | package [`thread-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-provision.yaml), [`thread_provisioning`](thread-provisioning.md) inside | its Thread border router |
+| Thread, provisioned over Bluetooth | ESP32-C6, C5, H2 | package [`thread-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/packages/thread-provision.yaml), [`thread_provisioning`](thread-provisioning.md) inside | its Thread border router |
 | Ethernet | boards with an Ethernet port | ESPHome's [`ethernet`](https://esphome.io/components/ethernet/) | the same LAN, nothing to hand over |
 
 ## Hello world
@@ -58,8 +58,8 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
         type: esp-idf
 
     packages:  # the network: keep one
-      wifi-provision: github://MajorDom-Systems/esphome-components/packages/wifi-provision.yaml@develop
-      # thread-provision: github://MajorDom-Systems/esphome-components/packages/thread-provision.yaml@develop  # ESP32-C6, C5, H2
+      wifi-provision: github://MajorDom-Systems/esphome-components/packages/wifi-provision.yaml@master
+      # thread-provision: github://MajorDom-Systems/esphome-components/packages/thread-provision.yaml@master  # ESP32-C6, C5, H2
 
     switch:
       - platform: template
@@ -71,7 +71,7 @@ The simplest way to a working device: one switch. You need an ESP32 with a USB c
         name: "Factory Reset"
     ```
 
-    The package is the network part of the device: the MajorDom components, `api:` with the key left to the Hub, and the Bluetooth handover. See [`wifi-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/wifi-provision.yaml) and [`thread-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/packages/thread-provision.yaml). Anything you set in your own file overrides it, for example `logger: level: DEBUG`.
+    The package is the network part of the device: the MajorDom components, `api:` with the key left to the Hub, and the Bluetooth handover. See [`wifi-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/packages/wifi-provision.yaml) and [`thread-provision.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/packages/thread-provision.yaml). Anything you set in your own file overrides it, for example `logger: level: DEBUG`.
 
 3. Plug the board in over USB, then build and flash it. Pick the USB port when asked.
 

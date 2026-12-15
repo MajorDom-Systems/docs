@@ -18,7 +18,7 @@ A factory reset (for example the [`factory_reset`](https://esphome.io/components
 
 ```yaml
 external_components:
-  - source: github://MajorDom-Systems/esphome-components@develop
+  - source: github://MajorDom-Systems/esphome-components@master
     components: [thread_provisioning, ble_link_security, setup_code]
 
 network:
@@ -58,7 +58,7 @@ binary_sensor:
 
 The `openthread:` block must have `network_key` and no `tlv` or `force_dataset` (a `tlv` would be a real network; `force_dataset` would replace the provisioned dataset on every boot). The build fails otherwise.
 
-A complete example (Seeed XIAO ESP32-C6, also a Bluetooth proxy once on Thread) is in the repository: [`examples/xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/examples/xiao-esp32c6.yaml).
+A complete example (Seeed XIAO ESP32-C6, also a Bluetooth proxy once on Thread) is in the repository: [`examples/xiao-esp32c6.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/examples/xiao-esp32c6.yaml).
 
 ## Protocol
 

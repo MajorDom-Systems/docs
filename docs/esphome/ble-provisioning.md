@@ -10,7 +10,7 @@ The component overrides ESPHome's built-in `esp32_improv` (a copy of the one in 
 
 ```yaml
 external_components:
-  - source: github://MajorDom-Systems/esphome-components@develop
+  - source: github://MajorDom-Systems/esphome-components@master
     components: [esp32_improv, ble_link_security, setup_code]
 
 wifi:  # no networks: the Hub sets them over Improv
@@ -43,7 +43,7 @@ api:
 - **wifi_timeout** (*Optional*, Time): How long the node tries a new network before it goes back to waiting. Defaults to `90s`.
 - **status_indicator**, **on_start**, **on_state**, **on_provisioning**, **on_provisioned**, **on_stop**: as in ESPHome's [`esp32_improv`](https://esphome.io/components/esp32_improv/).
 
-A complete example (ESP32-C3, also a Bluetooth proxy once on Wi-Fi) is in the repository: [`examples/esp32c3_improv_secure.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/develop/examples/esp32c3_improv_secure.yaml).
+A complete example (ESP32-C3, also a Bluetooth proxy once on Wi-Fi) is in the repository: [`examples/esp32c3_improv_secure.yaml`](https://github.com/MajorDom-Systems/esphome-components/blob/master/examples/esp32c3_improv_secure.yaml).
 
 ## Encrypted link
 
