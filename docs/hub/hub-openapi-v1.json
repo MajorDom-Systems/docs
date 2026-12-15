@@ -1,6 +1,144 @@
 {
   "components": {
     "schemas": {
+      "AccountInfo": {
+        "properties": {
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "login"
+        ],
+        "title": "AccountInfo",
+        "type": "object"
+      },
+      "AccountMe": {
+        "properties": {
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "login"
+        ],
+        "title": "AccountMe",
+        "type": "object"
+      },
+      "ApiTokenCreate": {
+        "properties": {
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ApiTokenCreate",
+        "type": "object"
+      },
+      "ApiTokenInfo": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "expires_at",
+          "last_used_at"
+        ],
+        "title": "ApiTokenInfo",
+        "type": "object"
+      },
       "Automation-Input": {
         "properties": {
           "condition": {
@@ -81,30 +219,6 @@
         "title": "Base",
         "type": "object"
       },
-      "Body_setup_hub_api_hub_post": {
-        "properties": {
-          "house_info": {
-            "$ref": "#/components/schemas/HouseInfo"
-          },
-          "hub_auth": {
-            "$ref": "#/components/schemas/HubAuthItems"
-          },
-          "hub_info": {
-            "$ref": "#/components/schemas/HubInfo"
-          },
-          "user_info": {
-            "$ref": "#/components/schemas/User"
-          }
-        },
-        "required": [
-          "hub_info",
-          "hub_auth",
-          "user_info",
-          "house_info"
-        ],
-        "title": "Body_setup_hub_api_hub_post",
-        "type": "object"
-      },
       "BridgeMessage": {
         "properties": {
           "data": {
@@ -160,6 +274,27 @@
           "body"
         ],
         "title": "BridgeResponseMessage",
+        "type": "object"
+      },
+      "ChangePasswordRequest": {
+        "properties": {
+          "current_password": {
+            "maxLength": 128,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "ChangePasswordRequest",
         "type": "object"
       },
       "CreateAutomation": {
@@ -318,7 +453,6 @@
         "type": "string"
       },
       "Device": {
-        "description": "A device with what its integration keeps about it, ``integration_data``, typed as ``TData``: a bare ``Device``\nholds any (a dict once read back), ``class HueDevice(Device[HueData])`` its own model. Unset, it is ``TData``\nvalidated from ``{}`` (the Hub creates a device before its integration pairs it), and stays unset: a save keeps\nthe stored one. For ``Device[HueData | None]`` that ``{}``, unset or stored, is None.",
         "properties": {
           "available": {
             "default": false,
@@ -369,6 +503,11 @@
           },
           "integration_data": {
             "title": "Integration Data"
+          },
+          "is_paired": {
+            "description": "False for a record kept unpaired (`DELETE /device/{id}?mode=unpair`): `POST /device/{id}` pairs it again",
+            "title": "Is Paired",
+            "type": "boolean"
           },
           "last_error": {
             "anyOf": [
@@ -447,6 +586,7 @@
           "transport",
           "integration",
           "manufacturer",
+          "is_paired",
           "physical_id"
         ],
         "title": "Device",
@@ -659,6 +799,47 @@
         "title": "DeviceEventMessage",
         "type": "object"
       },
+      "DeviceHealth": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration": {
+            "title": "Integration",
+            "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "integration",
+          "available",
+          "last_error"
+        ],
+        "title": "DeviceHealth",
+        "type": "object"
+      },
       "DeviceIdTakenError": {
         "description": "another record holds the physical id the device would get: pair onto it with `POST /device/{device_id}` (if it\n`is_paired`, delete it with `mode=unpair` first), or delete it; nothing was saved",
         "properties": {
@@ -750,6 +931,11 @@
             "title": "Integration",
             "type": "string"
           },
+          "is_paired": {
+            "description": "False for a record kept unpaired (`DELETE /device/{id}?mode=unpair`): `POST /device/{id}` pairs it again",
+            "title": "Is Paired",
+            "type": "boolean"
+          },
           "last_error": {
             "anyOf": [
               {
@@ -821,7 +1007,8 @@
           "id",
           "transport",
           "integration",
-          "manufacturer"
+          "manufacturer",
+          "is_paired"
         ],
         "title": "DeviceInfo",
         "type": "object"
@@ -941,7 +1128,6 @@
         "type": "object"
       },
       "DeviceState": {
-        "description": "A device with its parameters' current states, the data of each typed as ``TParameterData``.",
         "properties": {
           "available": {
             "default": false,
@@ -992,6 +1178,11 @@
           },
           "integration_data": {
             "title": "Integration Data"
+          },
+          "is_paired": {
+            "description": "False for a record kept unpaired (`DELETE /device/{id}?mode=unpair`): `POST /device/{id}` pairs it again",
+            "title": "Is Paired",
+            "type": "boolean"
           },
           "last_error": {
             "anyOf": [
@@ -1077,6 +1268,7 @@
           "transport",
           "integration",
           "manufacturer",
+          "is_paired",
           "physical_id",
           "parameters"
         ],
@@ -1486,34 +1678,32 @@
         "title": "House",
         "type": "object"
       },
-      "HouseInfo": {
+      "HousePatch": {
         "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
           "name": {
-            "title": "Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
           },
           "note": {
-            "default": "",
-            "title": "Note",
-            "type": "string"
-          },
-          "owner_id": {
-            "format": "uuid",
-            "title": "Owner Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           }
         },
-        "required": [
-          "id",
-          "owner_id",
-          "name"
-        ],
-        "title": "HouseInfo",
+        "title": "HousePatch",
         "type": "object"
       },
       "HttpMethod": {
@@ -1563,54 +1753,6 @@
         "title": "Hub",
         "type": "object"
       },
-      "HubAuthItems": {
-        "properties": {
-          "access_token": {
-            "title": "Access Token",
-            "type": "string"
-          },
-          "public_key": {
-            "title": "Public Key",
-            "type": "string"
-          },
-          "refresh_token": {
-            "title": "Refresh Token",
-            "type": "string"
-          }
-        },
-        "required": [
-          "access_token",
-          "refresh_token",
-          "public_key"
-        ],
-        "title": "HubAuthItems",
-        "type": "object"
-      },
-      "HubInfo": {
-        "properties": {
-          "house_id": {
-            "format": "uuid",
-            "title": "House Id",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "house_id"
-        ],
-        "title": "HubInfo",
-        "type": "object"
-      },
       "HubPatch": {
         "properties": {
           "name": {
@@ -1622,6 +1764,42 @@
           "name"
         ],
         "title": "HubPatch",
+        "type": "object"
+      },
+      "HubStatus": {
+        "properties": {
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceHealth"
+            },
+            "title": "Devices",
+            "type": "array"
+          },
+          "log": {
+            "$ref": "#/components/schemas/LogStatus"
+          },
+          "peripherals": {
+            "items": {
+              "$ref": "#/components/schemas/PeripheralStatusOut"
+            },
+            "title": "Peripherals",
+            "type": "array"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceStatusOut"
+            },
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "required": [
+          "log",
+          "services",
+          "peripherals",
+          "devices"
+        ],
+        "title": "HubStatus",
         "type": "object"
       },
       "ImportIn": {
@@ -1807,6 +1985,10 @@
       },
       "IntegrationOut": {
         "properties": {
+          "can_import": {
+            "title": "Can Import",
+            "type": "boolean"
+          },
           "errors": {
             "items": {
               "$ref": "#/components/schemas/ErrorOut"
@@ -1857,7 +2039,8 @@
           "kind",
           "errors",
           "needs",
-          "settings"
+          "settings",
+          "can_import"
         ],
         "title": "IntegrationOut",
         "type": "object"
@@ -1895,6 +2078,248 @@
           "kind"
         ],
         "title": "IntegrationStatusMessage",
+        "type": "object"
+      },
+      "InviteCreated": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          },
+          "hub_id": {
+            "title": "Hub Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "expires_at",
+          "hub_id"
+        ],
+        "title": "InviteCreated",
+        "type": "object"
+      },
+      "InviteInfo": {
+        "properties": {
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_by",
+          "expires_at"
+        ],
+        "title": "InviteInfo",
+        "type": "object"
+      },
+      "IssuedApiToken": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "expires_at",
+          "last_used_at",
+          "token"
+        ],
+        "title": "IssuedApiToken",
+        "type": "object"
+      },
+      "JoinRequest": {
+        "properties": {
+          "invite_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Invite Code",
+            "type": "string"
+          },
+          "login": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Login",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invite_code",
+          "login",
+          "password"
+        ],
+        "title": "JoinRequest",
+        "type": "object"
+      },
+      "LogEntry": {
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "level",
+          "name",
+          "message"
+        ],
+        "title": "LogEntry",
+        "type": "object"
+      },
+      "LogLevel": {
+        "properties": {
+          "level": {
+            "enum": [
+              "DEBUG",
+              "INFO",
+              "WARNING",
+              "ERROR",
+              "CRITICAL"
+            ],
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "LogLevel",
+        "type": "object"
+      },
+      "LogStatus": {
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "warnings": {
+            "title": "Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "level",
+          "warnings",
+          "errors",
+          "last_error"
+        ],
+        "title": "LogStatus",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "login": {
+            "maxLength": 64,
+            "title": "Login",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "login",
+          "password"
+        ],
+        "title": "LoginRequest",
         "type": "object"
       },
       "MissingCredentialsError": {
@@ -2328,6 +2753,38 @@
         "title": "PeripheralState",
         "type": "string"
       },
+      "PeripheralStatusOut": {
+        "description": "A radio, an integration or a service they need, as the runtime runs it.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "state",
+          "detail",
+          "errors"
+        ],
+        "title": "PeripheralStatusOut",
+        "type": "object"
+      },
       "ProvidedCredentials": {
         "description": "What a pairing request actually supplies \u2014 paired with its type, so pairing can\nvalidate it against Discovery.expected_credentials_options instead of trusting\nwhatever the integration guessed at discovery time.",
         "properties": {
@@ -2435,6 +2892,89 @@
           "held_by"
         ],
         "title": "RadioOut",
+        "type": "object"
+      },
+      "RecoverRequest": {
+        "properties": {
+          "login": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Login",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "phrase": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Phrase",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phrase",
+          "login",
+          "password"
+        ],
+        "title": "RecoverRequest",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "maxLength": 4096,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "ResetCodeCreated": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "expires_at"
+        ],
+        "title": "ResetCodeCreated",
+        "type": "object"
+      },
+      "ResetPasswordRequest": {
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "reset_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Reset Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reset_code",
+          "password"
+        ],
+        "title": "ResetPasswordRequest",
         "type": "object"
       },
       "RestRequest": {
@@ -2592,6 +3132,36 @@
         "additionalProperties": true,
         "type": "object"
       },
+      "ServiceStatusOut": {
+        "properties": {
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "last_error"
+        ],
+        "title": "ServiceStatusOut",
+        "type": "object"
+      },
       "ServiceStatusResponse": {
         "properties": {
           "enabled": {
@@ -2672,6 +3242,74 @@
         "title": "SettingsOut",
         "type": "object"
       },
+      "SetupClaimRequest": {
+        "properties": {
+          "house_name": {
+            "default": "Home",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "House Name",
+            "type": "string"
+          },
+          "login": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Login",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "setup_secret": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Setup Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "setup_secret",
+          "login",
+          "password"
+        ],
+        "title": "SetupClaimRequest",
+        "type": "object"
+      },
+      "SetupClaimResponse": {
+        "properties": {
+          "recovery_phrase": {
+            "title": "Recovery Phrase",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "recovery_phrase"
+        ],
+        "title": "SetupClaimResponse",
+        "type": "object"
+      },
+      "SetupStatus": {
+        "properties": {
+          "claimed": {
+            "title": "Claimed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "claimed"
+        ],
+        "title": "SetupStatus",
+        "type": "object"
+      },
       "SkippedPartOut": {
         "properties": {
           "part": {
@@ -2732,25 +3370,6 @@
           "refresh_token"
         ],
         "title": "TokensPair",
-        "type": "object"
-      },
-      "User": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "title": "User",
         "type": "object"
       },
       "ValidationError": {
@@ -2948,6 +3567,629 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/account/invites": {
+      "get": {
+        "operationId": "list_invites_api_account_invites_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InviteInfo"
+                  },
+                  "title": "Response List Invites Api Account Invites Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Invites",
+        "tags": [
+          "account"
+        ]
+      },
+      "post": {
+        "operationId": "create_invite_api_account_invites_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Invite",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/invites/{invite_id}": {
+      "delete": {
+        "operationId": "revoke_invite_api_account_invites__invite_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Invite",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/me": {
+      "get": {
+        "operationId": "me_api_account_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/password": {
+      "post": {
+        "operationId": "change_password_api_account_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Password",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/tokens": {
+      "get": {
+        "operationId": "list_api_tokens_api_account_tokens_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiTokenInfo"
+                  },
+                  "title": "Response List Api Tokens Api Account Tokens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Api Tokens",
+        "tags": [
+          "account"
+        ]
+      },
+      "post": {
+        "description": "A token with the user's access until it is revoked or its `expires_at`: its `token` is shown this once.",
+        "operationId": "create_api_token_api_account_tokens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiTokenCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedApiToken"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Api Token",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/tokens/{token_id}": {
+      "delete": {
+        "operationId": "revoke_api_token_api_account_tokens__token_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Token Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Api Token",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/users": {
+      "get": {
+        "operationId": "list_users_api_account_users_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountInfo"
+                  },
+                  "title": "Response List Users Api Account Users Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Users",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/users/{user_id}": {
+      "delete": {
+        "operationId": "remove_user_api_account_users__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove User",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/users/{user_id}/reset-code": {
+      "post": {
+        "operationId": "create_reset_code_api_account_users__user_id__reset_code_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetCodeCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Reset Code",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/attestation/board": {
+      "get": {
+        "operationId": "get_board_certificate_api_attestation_board_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Get Board Certificate Api Attestation Board Get",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Board Certificate",
+        "tags": [
+          "attestation"
+        ]
+      }
+    },
+    "/api/attestation/firmware": {
+      "get": {
+        "operationId": "get_firmware_certificate_api_attestation_firmware_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Get Firmware Certificate Api Attestation Firmware Get",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Firmware Certificate",
+        "tags": [
+          "attestation"
+        ]
+      }
+    },
+    "/api/auth/join": {
+      "post": {
+        "operationId": "join_api_auth_join_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout_api_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/recover": {
+      "post": {
+        "operationId": "recover_api_auth_recover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recover",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "refresh_token_api_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "operationId": "reset_password_api_auth_reset_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset Password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/automation": {
       "get": {
         "operationId": "get_all_automations_api_automation_get",
@@ -4130,6 +5372,43 @@
         "tags": [
           "house"
         ]
+      },
+      "patch": {
+        "operationId": "patch_house_api_house_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HousePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch House",
+        "tags": [
+          "house"
+        ]
       }
     },
     "/api/hub": {
@@ -4202,82 +5481,6 @@
           }
         },
         "summary": "Patch Hub",
-        "tags": [
-          "hub"
-        ]
-      },
-      "post": {
-        "operationId": "setup_hub_api_hub_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_setup_hub_api_hub_post"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Setup Hub",
-        "tags": [
-          "hub"
-        ]
-      }
-    },
-    "/api/hub/add_user": {
-      "post": {
-        "operationId": "add_user_api_hub_add_user_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/User"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Add User",
         "tags": [
           "hub"
         ]
@@ -4388,17 +5591,103 @@
         ]
       }
     },
-    "/api/hub/logs": {
+    "/api/hub/log-level": {
       "get": {
-        "operationId": "get_logs_api_hub_logs_get",
+        "operationId": "get_log_level_api_hub_log_level_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/LogLevel"
+                }
               }
             },
             "description": "Successful Response"
+          }
+        },
+        "summary": "Get Log Level",
+        "tags": [
+          "hub"
+        ]
+      },
+      "put": {
+        "description": "The Hub's and the integrations' log level until the Hub restarts: it starts at `LOG_LEVEL` again.",
+        "operationId": "put_log_level_api_hub_log_level_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogLevel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogLevel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Log Level",
+        "tags": [
+          "hub"
+        ]
+      }
+    },
+    "/api/hub/logs": {
+      "get": {
+        "description": "The Hub's last log lines, on every host.",
+        "operationId": "get_logs_api_hub_logs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lines",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "title": "Lines",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Get Logs",
@@ -4422,45 +5711,6 @@
           }
         },
         "summary": "Reset",
-        "tags": [
-          "hub"
-        ]
-      }
-    },
-    "/api/hub/set_tokens": {
-      "post": {
-        "operationId": "set_tokens_api_hub_set_tokens_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TokensPair"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Set Tokens",
         "tags": [
           "hub"
         ]
@@ -4513,6 +5763,28 @@
           }
         },
         "summary": "Set Wifi",
+        "tags": [
+          "hub"
+        ]
+      }
+    },
+    "/api/hub/status": {
+      "get": {
+        "description": "Services, radios and integrations, the paired devices' health, and the warnings and errors logged.",
+        "operationId": "get_status_api_hub_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Status",
         "tags": [
           "hub"
         ]
@@ -5628,6 +6900,68 @@
         ]
       }
     },
+    "/api/setup/claim": {
+      "post": {
+        "operationId": "claim_api_setup_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupClaimResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Claim",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/status": {
+      "get": {
+        "operationId": "get_status_api_setup_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Status",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
     "/api/thread/dataset": {
       "put": {
         "description": "Have the Hub's border routers join the user's Thread network, imported from their phone. It stays on its channel:\nwith Zigbee devices on another one, the Zigbee integration asks which network moves.",
@@ -5665,6 +6999,41 @@
         "summary": "Import Thread Network",
         "tags": [
           "radios"
+        ]
+      }
+    },
+    "/ws/logs": {
+      "head": {
+        "operationId": "logs_ws_logs_head",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": true,
+            "schema": {
+              "title": "Authorization",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logs",
+        "tags": [
+          "Web Socket"
         ]
       }
     },
