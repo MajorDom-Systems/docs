@@ -5,7 +5,7 @@
 # Edit this list to add/remove sources. `branch` defaults to master (the released source).
 integrations:
   - name: integration-sdk
-    title: Integration SDK
+    title: Integration SDK (with its runtime — radios, firmware, services, the Bluetooth router)
     repo: https://github.com/MajorDom-Systems/integration-sdk
     branch: master
   - name: integration-template
@@ -23,4 +23,12 @@ integrations:
   - name: integration-homekit
     title: HomeKit integration (example)
     repo: https://github.com/MajorDom-Systems/integration-homekit
+    branch: master
+  - name: integration-esphome
+    title: ESPHome integration (example)
+    repo: https://github.com/MajorDom-Systems/integration-esphome
+    branch: master
+  - name: integration-zwave
+    title: Z-Wave integration (example)
+    repo: https://github.com/MajorDom-Systems/integration-zwave
     branch: master

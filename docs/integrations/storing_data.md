@@ -36,25 +36,33 @@ def parameter_type(self) -> type[MyParameter]:
 
 The Hub will deserialize objects into these types before passing them to your implemented methods.
 
-### Repository
-
-Use `self.dependencies.make_device_repository` to read or persist devices:
+The draft that `pair_device` fills is a `DeviceState`. To give it your own `integration_data` schema, subclass `DeviceState` and override `device_state_type` the same way. The Hub validates the draft into it:
 
 ```python
-async with self.dependencies.make_device_repository() as repo:
-    device = await repo.get(device_id, as_=MyDevice) # `as_=MyDevice` is optional but provides hassle-free deserialization
+@property
+def device_state_type(self) -> type[MyDeviceState]:
+    return MyDeviceState
+```
 
-async with self.dependencies.make_device_repository() as repo:
+### Repository
+
+Use `self.platform.device_repository(self)`, scoped to your integration's key, to read or persist devices. Not in `pair_device`: it fills the draft and returns it, and the Hub saves it (see [Pairing](controller.md#pairing)). Use the repository everywhere else, for example to update a paired device later:
+
+```python
+async with self.platform.device_repository(self) as repo:
+    device = await repo.get(physical_id=physical_id, as_=MyDevice) # `as_=MyDevice` is optional but provides hassle-free deserialization
+
+async with self.platform.device_repository(self) as repo:
     device.integration_data.some_field = new_value # assuming `MyDevice.integration_data` uses custom class with `some_field` present
     await repo.save(device)
 ```
 
 ## File Storage (`documents_folder`)
 
-For files that cannot be stored in the database (e.g. a protocol's own SQLite DB, certificates, binary blobs), use `self.documents_folder`:
+For files that cannot be stored in the database (e.g. a protocol's own SQLite DB, certificates, binary blobs), use `self.platform.documents_folder(self)`:
 
 ```python
-path = self.documents_folder / "zigbee.db"
+path = self.platform.documents_folder(self) / "zigbee.db"
 ```
 
-Resolves to a dedicated directory for this integration under the Hub's data root, created automatically on first write.
+Resolves to a directory for this integration's key under the Hub's data root, created on use. For JSON files, `majordom_integration_sdk.files.read_json` / `write_json` write whole or not at all, readable by the owner only (0600): use them for anything holding secrets.

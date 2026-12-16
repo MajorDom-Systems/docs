@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - master
+      - develop
   workflow_dispatch:
 
 # Dependabot-triggered pull_request events get a read-only GITHUB_TOKEN by default.
