@@ -498,8 +498,15 @@
             "type": "string"
           },
           "integration": {
-            "title": "Integration",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integration"
           },
           "integration_data": {
             "title": "Integration Data"
@@ -575,16 +582,21 @@
             "type": "string"
           },
           "transport": {
-            "title": "Transport",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
           }
         },
         "required": [
           "name",
           "room_id",
           "id",
-          "transport",
-          "integration",
           "manufacturer",
           "is_paired",
           "physical_id"
@@ -678,9 +690,16 @@
             ]
           },
           "discovery_id": {
-            "format": "uuid",
-            "title": "Discovery Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discovery Id"
           },
           "icon": {
             "anyOf": [
@@ -722,8 +741,7 @@
         },
         "required": [
           "name",
-          "room_id",
-          "discovery_id"
+          "room_id"
         ],
         "title": "DeviceCreate",
         "type": "object"
@@ -928,8 +946,15 @@
             "type": "string"
           },
           "integration": {
-            "title": "Integration",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integration"
           },
           "is_paired": {
             "description": "False for a record kept unpaired (`DELETE /device/{id}?mode=unpair`): `POST /device/{id}` pairs it again",
@@ -997,16 +1022,21 @@
             "type": "string"
           },
           "transport": {
-            "title": "Transport",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
           }
         },
         "required": [
           "name",
           "room_id",
           "id",
-          "transport",
-          "integration",
           "manufacturer",
           "is_paired"
         ],
@@ -1173,8 +1203,15 @@
             "type": "string"
           },
           "integration": {
-            "title": "Integration",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integration"
           },
           "integration_data": {
             "title": "Integration Data"
@@ -1257,16 +1294,21 @@
             "type": "string"
           },
           "transport": {
-            "title": "Transport",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
           }
         },
         "required": [
           "name",
           "room_id",
           "id",
-          "transport",
-          "integration",
           "manufacturer",
           "is_paired",
           "physical_id",
