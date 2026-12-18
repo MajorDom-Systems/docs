@@ -628,6 +628,35 @@
         "title": "DeviceCommand",
         "type": "object"
       },
+      "DeviceCommandErrorMessage": {
+        "description": "The device command in `data` failed. `code` is its DeviceError family (device_unreachable,\nintegration_unavailable, device_not_found, invalid_command, command_rejected), or internal_error\nfor a Hub bug; `message` is plain language for display.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DeviceCommand"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "const": "device_command_error",
+            "default": "device_command_error",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "code",
+          "message"
+        ],
+        "title": "DeviceCommandErrorMessage",
+        "type": "object"
+      },
       "DeviceCommandMessage": {
         "properties": {
           "data": {
@@ -7179,15 +7208,27 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/DeviceCommandErrorMessage"
+                }
+              }
+            },
+            "description": "DeviceCommandErrorMessage",
+            "name": "Response_websocket_endpoint_ws_user_head_6",
+            "x-ws-endpoint": true
+          },
+          "2007": {
+            "content": {
+              "application/json": {
+                "schema": {
                   "$ref": "#/components/schemas/BridgeResponseMessage"
                 }
               }
             },
             "description": "BridgeResponseMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_6",
+            "name": "Response_websocket_endpoint_ws_user_head_7",
             "x-ws-endpoint": true
           },
-          "2007": {
+          "2008": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7196,10 +7237,10 @@
               }
             },
             "description": "IntegrationErrorMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_7",
+            "name": "Response_websocket_endpoint_ws_user_head_8",
             "x-ws-endpoint": true
           },
-          "2008": {
+          "2009": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7208,10 +7249,10 @@
               }
             },
             "description": "IntegrationErrorResolvedMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_8",
+            "name": "Response_websocket_endpoint_ws_user_head_9",
             "x-ws-endpoint": true
           },
-          "2009": {
+          "2010": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7220,10 +7261,10 @@
               }
             },
             "description": "IntegrationStatusMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_9",
+            "name": "Response_websocket_endpoint_ws_user_head_10",
             "x-ws-endpoint": true
           },
-          "2010": {
+          "2011": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7232,7 +7273,7 @@
               }
             },
             "description": "NotificationMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_10",
+            "name": "Response_websocket_endpoint_ws_user_head_11",
             "x-ws-endpoint": true
           },
           "422": {
@@ -7330,6 +7371,55 @@
           }
         },
         "summary": "",
+        "tags": [
+          "Web Socket"
+        ],
+        "x-ws-message": true
+      }
+    },
+    "/ws/user::DeviceCommandErrorMessage": {
+      "get": {
+        "description": "The device command in `data` failed. `code` is its DeviceError family (device_unreachable,\nintegration_unavailable, device_not_found, invalid_command, command_rejected), or internal_error\nfor a Hub bug; `message` is plain language for display.",
+        "operationId": "get_/ws/user_DeviceCommandErrorMessage",
+        "requestBody": {},
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "The device command in `data` failed. `code` is its DeviceError family (device_unreachable,\nintegration_unavailable, device_not_found, invalid_command, command_rejected), or internal_error\nfor a Hub bug; `message` is plain language for display.",
+                  "properties": {
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DeviceCommand"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "type": {
+                      "const": "device_command_error",
+                      "default": "device_command_error",
+                      "title": "Type",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "code",
+                    "message"
+                  ],
+                  "title": "DeviceCommandErrorMessage",
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The device command in `data` failed. `code` is its DeviceError family (device_unreachable,\nintegration_unavailable, device_not_found, invalid_command, command_rejected), or internal_error\nfor a Hub bug; `message` is plain language for display.",
         "tags": [
           "Web Socket"
         ],
