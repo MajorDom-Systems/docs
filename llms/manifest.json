@@ -1,0 +1,37 @@
+{
+  "integration-sdk": {
+    "repo": "https://github.com/MajorDom-Systems/integration-sdk",
+    "branch": "master",
+    "commit": "735fb963c4e77a33b4da75eafbc68595c766fe48"
+  },
+  "integration-template": {
+    "repo": "https://github.com/MajorDom-Systems/integration-template",
+    "branch": "master",
+    "commit": "53ac1bddf8a65b1b44bd2ddfa170bc870535a31f"
+  },
+  "integration-matter": {
+    "repo": "https://github.com/MajorDom-Systems/integration-matter",
+    "branch": "master",
+    "commit": "b56f86c24e30619479911285b32de3d63d50a2dc"
+  },
+  "integration-zigbee": {
+    "repo": "https://github.com/MajorDom-Systems/integration-zigbee",
+    "branch": "master",
+    "commit": "e2fe25f7d1da256344e44c8408b34b854baf2137"
+  },
+  "integration-homekit": {
+    "repo": "https://github.com/MajorDom-Systems/integration-homekit",
+    "branch": "master",
+    "commit": "62d0d89b6ea7755b840ece39a675b026ee5f899b"
+  },
+  "integration-esphome": {
+    "repo": "https://github.com/MajorDom-Systems/integration-esphome",
+    "branch": "master",
+    "commit": "4073f52d4ce7f05ff8e916743406710637256bc0"
+  },
+  "integration-zwave": {
+    "repo": "https://github.com/MajorDom-Systems/integration-zwave",
+    "branch": "master",
+    "commit": "b59217827d2b8b90c87ce0b03d6281cffe0d2c29"
+  }
+}
