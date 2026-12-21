@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "majordom-docs"
-version = "0.1.19"
+version = "0.1.20"
 description = ""
 authors = ["Mark Parker <mark@parker-programs.com>"]
 license = "Attribution-NonCommercial-NoDerivatives 4.0 International"
