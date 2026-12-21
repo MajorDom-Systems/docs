@@ -3088,6 +3088,11 @@
             "title": "Id",
             "type": "string"
           },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3110,6 +3115,7 @@
       "RoomCreate": {
         "properties": {
           "name": {
+            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
@@ -3137,6 +3143,11 @@
             "title": "Id",
             "type": "string"
           },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3158,6 +3169,7 @@
       "RoomPatch": {
         "properties": {
           "name": {
+            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
