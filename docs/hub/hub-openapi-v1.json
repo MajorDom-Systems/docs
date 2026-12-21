@@ -1825,6 +1825,31 @@
         "title": "Hub",
         "type": "object"
       },
+      "HubNetwork": {
+        "properties": {
+          "ethernet": {
+            "title": "Ethernet",
+            "type": "boolean"
+          },
+          "wifi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wifi"
+          }
+        },
+        "required": [
+          "wifi",
+          "ethernet"
+        ],
+        "title": "HubNetwork",
+        "type": "object"
+      },
       "HubPatch": {
         "properties": {
           "name": {
@@ -5775,6 +5800,27 @@
           }
         },
         "summary": "Get Logs",
+        "tags": [
+          "hub"
+        ]
+      }
+    },
+    "/api/hub/network": {
+      "get": {
+        "operationId": "get_hub_network_api_hub_network_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubNetwork"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Hub Network",
         "tags": [
           "hub"
         ]
