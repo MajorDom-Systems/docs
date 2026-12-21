@@ -439,7 +439,8 @@
         "enum": [
           "unpair",
           "delete",
-          "forget"
+          "forget",
+          "release"
         ],
         "title": "DeleteMode",
         "type": "string"
@@ -4897,7 +4898,7 @@
     },
     "/api/device/{id}": {
       "delete": {
-        "description": "`unpair`: the integration unpairs the device, its record is kept to skip setup after re-pairing. `delete`: the\nintegration unpairs it, then its record is deleted. `forget`: its record is deleted without the integration, e.g.\nafter `device_unreachable`: the device then needs a manual factory reset to pair again.",
+        "description": "`unpair`: the integration unpairs the device, its record is kept to skip setup after re-pairing. `delete`: the\nintegration unpairs it, then its record is deleted. `forget` and `release`, after `device_unreachable`, are `delete`\nand `unpair` without the integration: the device keeps its old pairing and needs a manual factory reset to pair\nagain; the Hub ignores what that old pairing still reports.",
         "operationId": "delete_device_api_device__id__delete",
         "parameters": [
           {
