@@ -509,9 +509,6 @@
             ],
             "title": "Integration"
           },
-          "integration_data": {
-            "title": "Integration Data"
-          },
           "is_paired": {
             "description": "False for a record kept unpaired (`DELETE /device/{id}?mode=unpair`): `POST /device/{id}` pairs it again",
             "title": "Is Paired",
@@ -1243,9 +1240,6 @@
             ],
             "title": "Integration"
           },
-          "integration_data": {
-            "title": "Integration Data"
-          },
           "is_paired": {
             "description": "False for a record kept unpaired (`DELETE /device/{id}?mode=unpair`): `POST /device/{id}` pairs it again",
             "title": "Is Paired",
@@ -1308,7 +1302,7 @@
           },
           "parameters": {
             "items": {
-              "$ref": "#/components/schemas/ParameterState_TypeVar_Any_"
+              "$ref": "#/components/schemas/ParameterState"
             },
             "title": "Parameters",
             "type": "array"
@@ -2626,6 +2620,147 @@
         "title": "PairingFailedError",
         "type": "object"
       },
+      "Parameter": {
+        "properties": {
+          "data_type": {
+            "$ref": "#/components/schemas/ParameterDataType"
+          },
+          "default_value": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array",
+                "uniqueItems": true
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Value"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Parameter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Value"
+          },
+          "min_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Step"
+          },
+          "min_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Value"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ParameterRole"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParameterUnit",
+            "default": "plain"
+          },
+          "valid_values": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Values"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/ParameterVisibility"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "data_type",
+          "role",
+          "visibility"
+        ],
+        "title": "Parameter",
+        "type": "object"
+      },
       "ParameterDataType": {
         "enum": [
           "none",
@@ -2649,12 +2784,23 @@
         "title": "ParameterRole",
         "type": "string"
       },
-      "ParameterState_TypeVar_Any_": {
+      "ParameterState": {
         "properties": {
           "data_type": {
             "$ref": "#/components/schemas/ParameterDataType"
           },
           "default_value": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array",
+                "uniqueItems": true
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
             "title": "Default Value"
           },
           "description": {
@@ -2671,7 +2817,9 @@
           "fields": {
             "anyOf": [
               {
-                "items": {},
+                "items": {
+                  "$ref": "#/components/schemas/Parameter"
+                },
                 "type": "array"
               },
               {
@@ -2684,9 +2832,6 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
-          },
-          "integration_data": {
-            "title": "Integration Data"
           },
           "max_value": {
             "anyOf": [
@@ -2767,6 +2912,12 @@
             "title": "Valid Values"
           },
           "value": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
             "title": "Value"
           },
           "visibility": {
@@ -2778,10 +2929,9 @@
           "name",
           "data_type",
           "role",
-          "visibility",
-          "integration_data"
+          "visibility"
         ],
-        "title": "ParameterState[TypeVar, Any]",
+        "title": "ParameterState",
         "type": "object"
       },
       "ParameterUnit": {
