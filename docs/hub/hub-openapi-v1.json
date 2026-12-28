@@ -5455,6 +5455,48 @@
         ]
       }
     },
+    "/api/device/{id}/identify": {
+      "post": {
+        "description": "Asks the device to show itself, by a blink or a sound. `bad_request` if it can't, its `msg` says why.",
+        "operationId": "identify_device_api_device__id__identify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Identify Device",
+        "tags": [
+          "device"
+        ]
+      }
+    },
     "/api/hardware/radios": {
       "get": {
         "operationId": "get_radios_api_hardware_radios_get",
