@@ -61,6 +61,66 @@
         "title": "AccountMe",
         "type": "object"
       },
+      "ActionButton": {
+        "description": "A button under a message, running one action: a device's fixed value (\"Open gates\"), its quick action (a\n``DeviceAction`` whose value is null, which toggles) or a scene.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/_Executable"
+          },
+          "label": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "action"
+        ],
+        "title": "ActionButton",
+        "type": "object"
+      },
+      "ActionButton-Input": {
+        "description": "A button under a message, running one action: a device's fixed value (\"Open gates\"), its quick action (a\n``DeviceAction`` whose value is null, which toggles) or a scene.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/_Executable-Input"
+          },
+          "label": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "action"
+        ],
+        "title": "ActionButton",
+        "type": "object"
+      },
+      "ActionButton-Output": {
+        "description": "A button under a message, running one action: a device's fixed value (\"Open gates\"), its quick action (a\n``DeviceAction`` whose value is null, which toggles) or a scene.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/_Executable-Output"
+          },
+          "label": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "action"
+        ],
+        "title": "ActionButton",
+        "type": "object"
+      },
       "ApiTokenCreate": {
         "properties": {
           "expires_at": {
@@ -212,68 +272,6 @@
       },
       "Automation-Output": {
         "additionalProperties": true,
-        "type": "object"
-      },
-      "Base": {
-        "properties": {},
-        "title": "Base",
-        "type": "object"
-      },
-      "BridgeMessage": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/RestRequest"
-          },
-          "type": {
-            "const": "bridge",
-            "default": "bridge",
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "title": "BridgeMessage",
-        "type": "object"
-      },
-      "BridgeRequestBody": {
-        "anyOf": [
-          {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          {
-            "$ref": "#/components/schemas/Base"
-          }
-        ]
-      },
-      "BridgeResponseMessage": {
-        "properties": {
-          "body": {
-            "title": "Body"
-          },
-          "method": {
-            "title": "Method",
-            "type": "string"
-          },
-          "path": {
-            "title": "Path",
-            "type": "string"
-          },
-          "type": {
-            "const": "bridge_response",
-            "default": "bridge_response",
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "path",
-          "method",
-          "body"
-        ],
-        "title": "BridgeResponseMessage",
         "type": "object"
       },
       "ChangePasswordRequest": {
@@ -655,24 +653,6 @@
         "title": "DeviceCommandErrorMessage",
         "type": "object"
       },
-      "DeviceCommandMessage": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/DeviceCommand"
-          },
-          "type": {
-            "const": "device_command",
-            "default": "device_command",
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "title": "DeviceCommandMessage",
-        "type": "object"
-      },
       "DeviceConnectedMessage": {
         "properties": {
           "data": {
@@ -739,6 +719,18 @@
             ],
             "title": "Icon"
           },
+          "integration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Without `discovery_id` only: the integration expected to pair it. Null lets any discovery pair onto it",
+            "title": "Integration"
+          },
           "main_parameter": {
             "anyOf": [
               {
@@ -750,6 +742,18 @@
               }
             ],
             "title": "Main Parameter"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Without `discovery_id` only: until its pairing sets it",
+            "title": "Manufacturer"
           },
           "name": {
             "title": "Name",
@@ -1670,6 +1674,191 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HomeNotification": {
+        "description": "What a client shows. It may come twice, over its connection and as a push: with the same `id`, to show it once.",
+        "properties": {
+          "buttons": {
+            "items": {
+              "$ref": "#/components/schemas/ActionButton"
+            },
+            "title": "Buttons",
+            "type": "array"
+          },
+          "camera_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/NotificationPriority"
+          },
+          "sent_at": {
+            "title": "Sent At",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent_at",
+          "text",
+          "priority",
+          "buttons",
+          "camera_id"
+        ],
+        "title": "HomeNotification",
+        "type": "object"
+      },
+      "HomeNotification-Input": {
+        "description": "What a client shows. It may come twice, over its connection and as a push: with the same `id`, to show it once.",
+        "properties": {
+          "buttons": {
+            "items": {
+              "$ref": "#/components/schemas/ActionButton-Input"
+            },
+            "title": "Buttons",
+            "type": "array"
+          },
+          "camera_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/NotificationPriority"
+          },
+          "sent_at": {
+            "title": "Sent At",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent_at",
+          "text",
+          "priority",
+          "buttons",
+          "camera_id"
+        ],
+        "title": "HomeNotification",
+        "type": "object"
+      },
+      "HomeNotification-Output": {
+        "description": "What a client shows. It may come twice, over its connection and as a push: with the same `id`, to show it once.",
+        "properties": {
+          "buttons": {
+            "items": {
+              "$ref": "#/components/schemas/ActionButton-Output"
+            },
+            "title": "Buttons",
+            "type": "array"
+          },
+          "camera_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/NotificationPriority"
+          },
+          "sent_at": {
+            "title": "Sent At",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent_at",
+          "text",
+          "priority",
+          "buttons",
+          "camera_id"
+        ],
+        "title": "HomeNotification",
+        "type": "object"
+      },
+      "HomeNotificationMessage-Input": {
+        "description": "An automation's notification to this client's user, over an encrypted session only. A client registered for pushes\ngets the same one as a push too, and shows each `id` once.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HomeNotification-Input"
+          },
+          "type": {
+            "const": "majordom_did_notify",
+            "default": "majordom_did_notify",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "HomeNotificationMessage",
+        "type": "object"
+      },
+      "HomeNotificationMessage-Output": {
+        "description": "An automation's notification to this client's user, over an encrypted session only. A client registered for pushes\ngets the same one as a push too, and shows each `id` once.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HomeNotification-Output"
+          },
+          "type": {
+            "const": "majordom_did_notify",
+            "default": "majordom_did_notify",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "HomeNotificationMessage",
+        "type": "object"
+      },
       "Hotspot": {
         "properties": {
           "encrypted": {
@@ -1771,17 +1960,6 @@
         },
         "title": "HousePatch",
         "type": "object"
-      },
-      "HttpMethod": {
-        "enum": [
-          "get",
-          "post",
-          "put",
-          "patch",
-          "delete"
-        ],
-        "title": "HttpMethod",
-        "type": "string"
       },
       "Hub": {
         "properties": {
@@ -2543,6 +2721,32 @@
         "title": "Notification",
         "type": "object"
       },
+      "NotificationClientCreate": {
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/PushPlatform"
+          },
+          "public_key": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Public Key",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_:.-]+$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "token",
+          "public_key"
+        ],
+        "title": "NotificationClientCreate",
+        "type": "object"
+      },
       "NotificationMessage": {
         "description": "A general user-facing notification from an integration \u2014 rendered as a floating tile. The\nnested `notification` carries the message, callout type (info/warning/error), delivery\npriority, and ttl. Distinct from IntegrationErrorMessage, which is specifically for failures.",
         "properties": {
@@ -3055,6 +3259,15 @@
         "title": "ProvidedCredentials",
         "type": "object"
       },
+      "PushPlatform": {
+        "enum": [
+          "apple",
+          "apple_sandbox",
+          "android"
+        ],
+        "title": "PushPlatform",
+        "type": "string"
+      },
       "RadioOut": {
         "properties": {
           "driver": {
@@ -3184,6 +3397,121 @@
         "title": "RefreshRequest",
         "type": "object"
       },
+      "RemoteLinkProof": {
+        "description": "What the app hands back to the Cloud (`POST /v1/hub_links`). Keys and signatures are hex. The board key proves\nthe hub ID is this hub's, the home key that its Bridge connection will be.",
+        "properties": {
+          "board_public_key": {
+            "title": "Board Public Key",
+            "type": "string"
+          },
+          "board_signature": {
+            "title": "Board Signature",
+            "type": "string"
+          },
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "home_public_key": {
+            "title": "Home Public Key",
+            "type": "string"
+          },
+          "home_signature": {
+            "title": "Home Signature",
+            "type": "string"
+          },
+          "hub_id": {
+            "title": "Hub Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge",
+          "hub_id",
+          "home_public_key",
+          "home_signature",
+          "board_public_key",
+          "board_signature"
+        ],
+        "title": "RemoteLinkProof",
+        "type": "object"
+      },
+      "RemoteLinkRequest": {
+        "description": "What the Cloud answered the app (`POST /v1/hub_links/challenge`), handed on as it is.",
+        "properties": {
+          "bridge_url": {
+            "maxLength": 256,
+            "title": "Bridge Url",
+            "type": "string"
+          },
+          "challenge": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Challenge",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge",
+          "bridge_url"
+        ],
+        "title": "RemoteLinkRequest",
+        "type": "object"
+      },
+      "RemotePass": {
+        "description": "Opens the Bridge's way to this hub for an app, and nothing else: the hub still wants the user's own token.",
+        "properties": {
+          "bridge_url": {
+            "title": "Bridge Url",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          },
+          "hub_id": {
+            "title": "Hub Id",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hub_id",
+          "bridge_url",
+          "token",
+          "expires_at"
+        ],
+        "title": "RemotePass",
+        "type": "object"
+      },
+      "RemoteStatus": {
+        "properties": {
+          "bridge_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Url"
+          },
+          "is_connected": {
+            "title": "Is Connected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bridge_url",
+          "is_connected"
+        ],
+        "title": "RemoteStatus",
+        "type": "object"
+      },
       "ResetCodeCreated": {
         "properties": {
           "code": {
@@ -3222,27 +3550,6 @@
           "password"
         ],
         "title": "ResetPasswordRequest",
-        "type": "object"
-      },
-      "RestRequest": {
-        "properties": {
-          "body": {
-            "$ref": "#/components/schemas/BridgeRequestBody"
-          },
-          "method": {
-            "$ref": "#/components/schemas/HttpMethod"
-          },
-          "path": {
-            "title": "Path",
-            "type": "string"
-          }
-        },
-        "required": [
-          "path",
-          "method",
-          "body"
-        ],
-        "title": "RestRequest",
         "type": "object"
       },
       "Room": {
@@ -3781,6 +4088,37 @@
       },
       "_Condition-Output": {
         "additionalProperties": true,
+        "type": "object"
+      },
+      "_Executable": {
+        "properties": {
+          "delay_seconds": {
+            "default": 0,
+            "title": "Delay Seconds",
+            "type": "number"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Last Error"
+          },
+          "type": {
+            "description": "The type of model.",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "_Executable",
         "type": "object"
       },
       "_Executable-Input": {
@@ -4685,7 +5023,7 @@
     },
     "/api/device": {
       "post": {
-        "description": "Pairs the device and saves it; a failed pairing saves nothing and is rolled back, so post it again to retry.\nThe returned `id` is the one to use: an integration may change it, so it can differ from `discovery_id`. When\nanother record holds the discovery's id or that id (`device_id_taken`), pair onto it with\n`POST /device/{device_id}` instead.",
+        "description": "Pairs the device and saves it; a failed pairing saves nothing and is rolled back, so post it again to retry.\nThe returned `id` is the one to use: an integration may change it, so it can differ from `discovery_id`. When\nanother record holds the discovery's id or that id (`device_id_taken`), pair onto it with\n`POST /device/{device_id}` instead.\n\nWithout `discovery_id`, nothing is paired: an unpaired record is saved (`is_paired` and `available` false, no\n`transport`, its `integration` and `manufacturer` as sent) for a discovery to pair onto with\n`POST /device/{device_id}`, e.g. a device imported from another home app. Its integration, when set, must be a\nknown one (400), and its room must exist (404).",
         "operationId": "create_device_api_device_post",
         "requestBody": {
           "content": {
@@ -5232,7 +5570,7 @@
         ]
       },
       "post": {
-        "description": "Pairs a live discovery onto a device deleted with `mode=unpair`, keeping its name, room and the rest: its integration\ndecides what of its data still holds. Fails like `POST /device`, leaving the record as it was. Use the returned\n`id` from then on: it can differ from the path one, and automations follow it.",
+        "description": "Pairs a live discovery onto an unpaired record (deleted with `mode=unpair`, or created without a discovery),\nkeeping its name, room and the rest; a record without an integration takes the discovery's. Its integration\ndecides what of its data still holds. Fails like `POST /device`, leaving the record as it was. Use the returned\n`id` from then on: it can differ from the path one, and automations follow it.",
         "operationId": "pair_existing_device_api_device__id__post",
         "parameters": [
           {
@@ -6445,6 +6783,148 @@
         ]
       }
     },
+    "/api/notification/client": {
+      "delete": {
+        "operationId": "delete_client_api_notification_client_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Client",
+        "tags": [
+          "notification"
+        ]
+      },
+      "put": {
+        "description": "Where this login session's app gets pushes. Not through the Bridge, which could put a push key of its own in.",
+        "operationId": "save_client_api_notification_client_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationClientCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Client",
+        "tags": [
+          "notification"
+        ]
+      }
+    },
+    "/api/remote": {
+      "get": {
+        "operationId": "get_remote_api_remote_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoteStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Remote",
+        "tags": [
+          "remote"
+        ]
+      }
+    },
+    "/api/remote/link": {
+      "delete": {
+        "operationId": "unlink_remote_api_remote_link_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Unlink Remote",
+        "tags": [
+          "remote"
+        ]
+      },
+      "post": {
+        "operationId": "link_remote_api_remote_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoteLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoteLinkProof"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Remote",
+        "tags": [
+          "remote"
+        ]
+      }
+    },
+    "/api/remote/pass": {
+      "post": {
+        "operationId": "create_remote_pass_api_remote_pass_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemotePass"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Remote Pass",
+        "tags": [
+          "remote"
+        ]
+      }
+    },
     "/api/room": {
       "post": {
         "operationId": "create_room_api_room_post",
@@ -7359,6 +7839,20 @@
         ]
       }
     },
+    "/ws/session": {
+      "head": {
+        "operationId": "app_session_ws_session_head",
+        "responses": {
+          "101": {
+            "description": "Switching Protocols"
+          }
+        },
+        "summary": "App Session",
+        "tags": [
+          "Web Socket"
+        ]
+      }
+    },
     "/ws/user": {
       "head": {
         "operationId": "websocket_endpoint_ws_user_head",
@@ -7373,24 +7867,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/DeviceCommandMessage"
-                  },
-                  {
-                    "$ref": "#/components/schemas/BridgeMessage"
-                  }
-                ],
-                "title": "Body"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "101": {
             "description": "Switching Protocols"
@@ -7471,27 +7947,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BridgeResponseMessage"
-                }
-              }
-            },
-            "description": "BridgeResponseMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_7",
-            "x-ws-endpoint": true
-          },
-          "2008": {
-            "content": {
-              "application/json": {
-                "schema": {
                   "$ref": "#/components/schemas/IntegrationErrorMessage"
                 }
               }
             },
             "description": "IntegrationErrorMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_8",
+            "name": "Response_websocket_endpoint_ws_user_head_7",
             "x-ws-endpoint": true
           },
-          "2009": {
+          "2008": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7500,10 +7964,10 @@
               }
             },
             "description": "IntegrationErrorResolvedMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_9",
+            "name": "Response_websocket_endpoint_ws_user_head_8",
             "x-ws-endpoint": true
           },
-          "2010": {
+          "2009": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7512,10 +7976,10 @@
               }
             },
             "description": "IntegrationStatusMessage",
-            "name": "Response_websocket_endpoint_ws_user_head_10",
+            "name": "Response_websocket_endpoint_ws_user_head_9",
             "x-ws-endpoint": true
           },
-          "2011": {
+          "2010": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7524,6 +7988,18 @@
               }
             },
             "description": "NotificationMessage",
+            "name": "Response_websocket_endpoint_ws_user_head_10",
+            "x-ws-endpoint": true
+          },
+          "2011": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeNotificationMessage-Input"
+                }
+              }
+            },
+            "description": "HomeNotificationMessage",
             "name": "Response_websocket_endpoint_ws_user_head_11",
             "x-ws-endpoint": true
           },
@@ -7542,90 +8018,6 @@
         "tags": [
           "Web Socket"
         ]
-      }
-    },
-    "/ws/user::BridgeMessage": {
-      "post": {
-        "description": "",
-        "operationId": "post_/ws/user_BridgeMessage",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "data": {
-                    "$ref": "#/components/schemas/RestRequest"
-                  },
-                  "type": {
-                    "const": "bridge",
-                    "default": "bridge",
-                    "title": "Type",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "data"
-                ],
-                "title": "BridgeMessage",
-                "type": "object"
-              }
-            }
-          }
-        },
-        "responses": {},
-        "summary": "",
-        "tags": [
-          "Web Socket"
-        ],
-        "x-ws-message": true
-      }
-    },
-    "/ws/user::BridgeResponseMessage": {
-      "get": {
-        "description": "",
-        "operationId": "get_/ws/user_BridgeResponseMessage",
-        "requestBody": {},
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "body": {
-                      "title": "Body"
-                    },
-                    "method": {
-                      "title": "Method",
-                      "type": "string"
-                    },
-                    "path": {
-                      "title": "Path",
-                      "type": "string"
-                    },
-                    "type": {
-                      "const": "bridge_response",
-                      "default": "bridge_response",
-                      "title": "Type",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "path",
-                    "method",
-                    "body"
-                  ],
-                  "title": "BridgeResponseMessage",
-                  "type": "object"
-                }
-              }
-            }
-          }
-        },
-        "summary": "",
-        "tags": [
-          "Web Socket"
-        ],
-        "x-ws-message": true
       }
     },
     "/ws/user::DeviceCommandErrorMessage": {
@@ -7903,6 +8295,45 @@
           }
         },
         "summary": "",
+        "tags": [
+          "Web Socket"
+        ],
+        "x-ws-message": true
+      }
+    },
+    "/ws/user::HomeNotificationMessage": {
+      "get": {
+        "description": "An automation's notification to this client's user, over an encrypted session only. A client registered for pushes\ngets the same one as a push too, and shows each `id` once.",
+        "operationId": "get_/ws/user_HomeNotificationMessage",
+        "requestBody": {},
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "An automation's notification to this client's user, over an encrypted session only. A client registered for pushes\ngets the same one as a push too, and shows each `id` once.",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HomeNotification"
+                    },
+                    "type": {
+                      "const": "majordom_did_notify",
+                      "default": "majordom_did_notify",
+                      "title": "Type",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "title": "HomeNotificationMessage",
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "An automation's notification to this client's user, over an encrypted session only. A client registered for pushes\ngets the same one as a push too, and shows each `id` once.",
         "tags": [
           "Web Socket"
         ],
